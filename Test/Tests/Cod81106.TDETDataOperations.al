@@ -19,7 +19,7 @@ codeunit 81106 "TDET Data Operations"
         LibrarySales.CreateCustomer(Customer);
         RecRef.Get(Customer.RecordId());
 
-        asserterror DataOperations.InsertRecord(RecRef, false);
+        asserterror InsertAndFlush(RecRef, Customer."No.");
 
         Assert.ExpectedErrorCode('DB:RecordExists');
     end;
@@ -59,5 +59,16 @@ codeunit 81106 "TDET Data Operations"
 
         Assert.IsTrue(DataOperations.InsertRecord(RecRef, false), 'InsertRecord must return true on success.');
         Assert.IsTrue(Customer.Get(CustomerNo), 'The record must be inserted.');
+    end;
+
+    local procedure InsertAndFlush(var RecRef: RecordRef; CustomerNo: Code[20])
+    var
+        Customer: Record Customer;
+        DataOperations: Codeunit "DET Data Operations";
+    begin
+        DataOperations.InsertRecord(RecRef, false);
+        // An insert whose return value is not used can be buffered by the server, so a duplicate key
+        // error is raised only when the buffer is flushed. Reading the table forces the flush here.
+        Customer.Get(CustomerNo);
     end;
 }
