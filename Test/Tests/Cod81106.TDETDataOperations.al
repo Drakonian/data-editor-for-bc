@@ -11,14 +11,16 @@ codeunit 81106 "TDET Data Operations"
     [TransactionModel(TransactionModel::AutoRollback)]
     procedure InsertExistingRecordRaisesError()
     var
-        Customer: Record Customer;
+        SalesHeader: Record "Sales Header";
+        DataOperations: Codeunit "DET Data Operations";
         RecRef: RecordRef;
     begin
         // [SCENARIO 87] Inserting a record that already exists must raise an error instead of failing silently
-        LibrarySales.CreateCustomer(Customer);
-        RecRef.Get(Customer.RecordId());
+        // Sales Header has a BLOB field, so the server does not buffer the insert and the error is raised at once.
+        LibrarySales.CreateSalesHeader(SalesHeader, SalesHeader."Document Type"::Order, LibrarySales.CreateCustomerNo());
+        RecRef.Get(SalesHeader.RecordId());
 
-        asserterror InsertAndFlush(RecRef);
+        asserterror DataOperations.InsertRecord(RecRef, false);
 
         Assert.ExpectedErrorCode('DB:RecordExists');
     end;
@@ -58,17 +60,5 @@ codeunit 81106 "TDET Data Operations"
 
         Assert.IsTrue(DataOperations.InsertRecord(RecRef, false), 'InsertRecord must return true on success.');
         Assert.IsTrue(Customer.Get(CustomerNo), 'The record must be inserted.');
-    end;
-
-    local procedure InsertAndFlush(var RecRef: RecordRef)
-    var
-        Customer: Record Customer;
-        DataOperations: Codeunit "DET Data Operations";
-    begin
-        DataOperations.InsertRecord(RecRef, false);
-        // An insert whose return value is not used can be buffered by the server, so a duplicate key
-        // error is raised only when the buffer is flushed. Reading the table forces the flush here,
-        // the same way the import does before it shows its result message.
-        Customer.FindFirst();
     end;
 }
