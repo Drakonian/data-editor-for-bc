@@ -12,14 +12,13 @@ codeunit 81106 "TDET Data Operations"
     procedure InsertExistingRecordRaisesError()
     var
         Customer: Record Customer;
-        DataOperations: Codeunit "DET Data Operations";
         RecRef: RecordRef;
     begin
         // [SCENARIO 87] Inserting a record that already exists must raise an error instead of failing silently
         LibrarySales.CreateCustomer(Customer);
         RecRef.Get(Customer.RecordId());
 
-        asserterror InsertAndFlush(RecRef, Customer."No.");
+        asserterror InsertAndFlush(RecRef);
 
         Assert.ExpectedErrorCode('DB:RecordExists');
     end;
@@ -61,14 +60,15 @@ codeunit 81106 "TDET Data Operations"
         Assert.IsTrue(Customer.Get(CustomerNo), 'The record must be inserted.');
     end;
 
-    local procedure InsertAndFlush(var RecRef: RecordRef; CustomerNo: Code[20])
+    local procedure InsertAndFlush(var RecRef: RecordRef)
     var
         Customer: Record Customer;
         DataOperations: Codeunit "DET Data Operations";
     begin
         DataOperations.InsertRecord(RecRef, false);
         // An insert whose return value is not used can be buffered by the server, so a duplicate key
-        // error is raised only when the buffer is flushed. Reading the table forces the flush here.
-        Customer.Get(CustomerNo);
+        // error is raised only when the buffer is flushed. Reading the table forces the flush here,
+        // the same way the import does before it shows its result message.
+        Customer.FindFirst();
     end;
 }
