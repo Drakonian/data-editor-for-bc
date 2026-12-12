@@ -27,6 +27,23 @@ codeunit 81106 "TDET Data Operations"
 
     [Test]
     [TransactionModel(TransactionModel::AutoRollback)]
+    procedure BufferedDuplicateInsertRaisesErrorOnRead()
+    var
+        Customer: Record Customer;
+        RecRef: RecordRef;
+    begin
+        // [SCENARIO 87] On a table where the server buffers inserts, a duplicate insert must raise its error
+        // as soon as the table is read, which is what the import does before it shows its result message.
+        LibrarySales.CreateCustomer(Customer);
+        RecRef.Get(Customer.RecordId());
+
+        asserterror InsertThenReadTable(RecRef);
+
+        Assert.ExpectedErrorCode('DB:RecordExists');
+    end;
+
+    [Test]
+    [TransactionModel(TransactionModel::AutoRollback)]
     procedure ModifyMissingRecordRaisesError()
     var
         Customer: Record Customer;
@@ -60,5 +77,14 @@ codeunit 81106 "TDET Data Operations"
 
         Assert.IsTrue(DataOperations.InsertRecord(RecRef, false), 'InsertRecord must return true on success.');
         Assert.IsTrue(Customer.Get(CustomerNo), 'The record must be inserted.');
+    end;
+
+    local procedure InsertThenReadTable(var RecRef: RecordRef)
+    var
+        Customer: Record Customer;
+        DataOperations: Codeunit "DET Data Operations";
+    begin
+        DataOperations.InsertRecord(RecRef, false);
+        if Customer.FindFirst() then;
     end;
 }
