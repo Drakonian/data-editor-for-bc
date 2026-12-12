@@ -55,12 +55,18 @@ codeunit 81003 "DET Data Operations"
 
     procedure InsertRecord(var RecRef: RecordRef; RunTrigger: Boolean): Boolean
     begin
-        exit(RecRef.Insert(RunTrigger));
+        // The return value of Insert is deliberately not used, so that a failed insert
+        // (e.g. the record already exists) raises the runtime error instead of failing silently.
+        RecRef.Insert(RunTrigger);
+        exit(true);
     end;
 
     procedure ModifyRecord(var RecRef: RecordRef; RunTrigger: Boolean): Boolean
     begin
-        exit(RecRef.Modify(RunTrigger));
+        // The return value of Modify is deliberately not used, so that a failed modify
+        // (e.g. the record does not exist) raises the runtime error instead of failing silently.
+        RecRef.Modify(RunTrigger);
+        exit(true);
     end;
 
     procedure DeleteRecord(var RecRef: RecordRef; RunTrigger: Boolean): Boolean
