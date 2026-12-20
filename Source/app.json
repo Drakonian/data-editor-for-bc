@@ -23,6 +23,13 @@
   "contextSensitiveHelpUrl": "https://volodver.com/faq",
   "runtime": "16.0",
   "features": ["TranslationFile"],
+  "internalsVisibleTo": [
+    {
+      "id": "07695fef-2383-4589-9826-715905398934",
+      "name": "Data Editor Tool - Tests",
+      "publisher": "Volodver LLC"
+    }
+  ],
   "resourceExposurePolicy":
     {
       "allowDebugging": true,
