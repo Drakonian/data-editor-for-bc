@@ -266,6 +266,7 @@ codeunit 72995576 "VDV Data Editor Mgt."
                 TempExcelBuffer.SetRange("Row No.");
             until TempExcelBuffer.Next() = 0;
 
+            FlushBufferedInserts(xRecRef);
             RecRef.Close();
             xRecRef.Close();
         end;
@@ -357,6 +358,7 @@ codeunit 72995576 "VDV Data Editor Mgt."
 
                 SaveRecord(RecRef, ImportOnFind, WithValidation, IsRecordExist, Inserted, Skipped, Modified, IsLogEnabled);
             end;
+            FlushBufferedInserts(xRecRef);
             RecRef.Close();
             xRecRef.Close();
         end;
@@ -422,6 +424,13 @@ codeunit 72995576 "VDV Data Editor Mgt."
                     Inserted += 1;
                 end;
         end;
+    end;
+
+    local procedure FlushBufferedInserts(var xRecRef: RecordRef)
+    begin
+        // Inserts whose return value is not used can be buffered by the server. Reading the table flushes them,
+        // so a failed insert (e.g. a duplicate key) raises its error before the import result message is shown.
+        if DataOperations.FindFirstRecord(xRecRef) then;
     end;
 
     local procedure InitUnchangedFields(var RecRef: RecordRef; xRecRef: RecordRef; ToChangeFieldNoList: List of [Integer])
