@@ -159,7 +159,7 @@ codeunit 81001 "DET Data Editor Mgt."
         end;
     end;
 
-    local procedure ImportExcel(var FileInStream: InStream; ImportOnFind: Enum "DET Import On Find"; WithValidation: Boolean)
+    internal procedure ImportExcel(var FileInStream: InStream; ImportOnFind: Enum "DET Import On Find"; WithValidation: Boolean)
     var
         TempExcelBuffer: Record "Excel Buffer" temporary;
         TempNameValueBuffer: Record "Name/Value Buffer" temporary;
@@ -290,7 +290,7 @@ codeunit 81001 "DET Data Editor Mgt."
         exit(FieldRec."No.");
     end;
 
-    local procedure ImportJSON(var FileInStream: InStream; ImportOnFind: Enum "DET Import On Find"; WithValidation: Boolean)
+    internal procedure ImportJSON(var FileInStream: InStream; ImportOnFind: Enum "DET Import On Find"; WithValidation: Boolean)
     var
         DataEditorSetup: Record "DET Data Editor Setup";
         RecRef: RecordRef;

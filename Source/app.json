@@ -23,6 +23,13 @@
   "contextSensitiveHelpUrl": "https://vld-bc.com/",
   "runtime": "16.0",
   "features": ["TranslationFile"],
+  "internalsVisibleTo": [
+    {
+      "id": "54854e1c-17cb-41e5-b89d-a937d576345d",
+      "name": "Data Editor Tool - Tests",
+      "publisher": "Volodymyr Dvernytskyi"
+    }
+  ],
   "resourceExposurePolicy":
     {
       "allowDebugging": true,
