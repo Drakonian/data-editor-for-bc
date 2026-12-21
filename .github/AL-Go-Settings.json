@@ -2,5 +2,9 @@
   "$schema": "https://raw.githubusercontent.com/microsoft/AL-Go-Actions/v10.1/.Modules/settings.schema.json",
   "type": "PTE",
   "templateUrl": "https://github.com/microsoft/AL-Go-PTE@main",
+  "CICDPullRequestBranches": [
+    "main",
+    "AppSource"
+  ],
   "templateSha": "520ae97e8ca257c05d7785f3d920c74c6cd77996"
 }
