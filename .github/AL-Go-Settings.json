@@ -1,7 +1,7 @@
 {
-  "$schema": "https://raw.githubusercontent.com/microsoft/AL-Go-Actions/v7.3/.Modules/settings.schema.json",
+  "$schema": "https://raw.githubusercontent.com/microsoft/AL-Go-Actions/v10.1/.Modules/settings.schema.json",
   "type": "AppSource App",
-  "templateUrl": "https://github.com/microsoft/AL-Go-AppSource@main",
+  "templateUrl": "https://github.com/microsoft/AL-Go-PTE@main",
   "CICDPushBranches": [
     "AppSource",
     "release/*",
@@ -9,5 +9,6 @@
   ],
   "CICDPullRequestBranches": [
     "AppSource"
-  ]
+  ],
+  "templateSha": "520ae97e8ca257c05d7785f3d920c74c6cd77996"
 }
