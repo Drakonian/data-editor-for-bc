@@ -114,6 +114,13 @@ codeunit 81003 "DET Data Operations"
         exit(RecRef.Get(SourceRecordId));
     end;
 
+    // A buffered RecordId can outlive its source. Required reads must fail before
+    // a caller writes or serializes any fields from the record variable.
+    internal procedure RequireRecord(var RecRef: RecordRef; SourceRecordId: RecordId)
+    begin
+        RecRef.Get(SourceRecordId);
+    end;
+
     procedure Count(var RecRef: RecordRef): Integer
     begin
         exit(RecRef.Count());

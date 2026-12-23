@@ -148,6 +148,8 @@ page 81007 "DET Find and Replace"
         FieldNo: Integer;
         IsLogEnabled: Boolean;
     begin
+        if FindWhat = '' then
+            exit;
         Rec.Reset();
         Rec.DeleteAll();
 
@@ -215,7 +217,10 @@ page 81007 "DET Find and Replace"
                             if ReplaceEntireValue then
                                 FieldValueAsTxt := ReplaceWith
                             else
-                                ReplaceNoCase(FieldValueAsTxt, FindWhat, ReplaceWith);
+                                if MatchCase then
+                                    FieldValueAsTxt := FieldValueAsTxt.Replace(FindWhat, ReplaceWith)
+                                else
+                                    ReplaceNoCase(FieldValueAsTxt, FindWhat, ReplaceWith);
 
                             if GlobalWithoutValidate then
                                 DataOperations.SetFieldRefValue(FieldRefToModify, FieldValueAsTxt)
@@ -249,24 +254,24 @@ page 81007 "DET Find and Replace"
     procedure ReplaceNoCase(var TextVariable: Text; OldValue: Text; NewValue: Text)
     var
         Position: Integer;
-        OldValueLen: Integer;
+        Remaining: Text;
+        Result: TextBuilder;
     begin
         if OldValue = '' then
             exit;
 
-        OldValueLen := StrLen(OldValue);
-
-        repeat
-            Position := StrPos(LowerCase(TextVariable), LowerCase(OldValue));
-
-            if Position > 0 then
-                TextVariable :=
-                    CopyStr(TextVariable, 1, Position - 1) +
-                    NewValue +
-                    CopyStr(TextVariable, Position + OldValueLen);
-        until Position = 0;
+        // Only search the unread input. A replacement can create another match.
+        Remaining := TextVariable;
+        Position := StrPos(LowerCase(Remaining), LowerCase(OldValue));
+        while Position > 0 do begin
+            Result.Append(CopyStr(Remaining, 1, Position - 1));
+            Result.Append(NewValue);
+            Remaining := CopyStr(Remaining, Position + StrLen(OldValue));
+            Position := StrPos(LowerCase(Remaining), LowerCase(OldValue));
+        end;
+        Result.Append(Remaining);
+        TextVariable := Result.ToText();
     end;
-
 
     local procedure SetCustomFilter()
     var
