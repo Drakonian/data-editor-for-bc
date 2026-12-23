@@ -170,6 +170,16 @@ codeunit 81108 "TDET Round Trips"
     [Test]
     [TransactionModel(TransactionModel::AutoRollback)]
     procedure ExportKeepsIdentifierDigits()
+    begin
+        CheckExcelInteger('42', false);
+        CheckExcelInteger('999999999999999', false);
+        CheckExcelInteger('-999999999999999', false);
+        CheckExcelInteger('1000000000000000', true);
+        CheckExcelInteger('9007199254740993', true);
+        CheckExcelInteger('-9007199254740993', true);
+    end;
+
+    local procedure CheckExcelInteger(ValueText: Text; ExpectText: Boolean)
     var
         Row: Record "TDET Round Trip Row";
         TempExcel: Record "Excel Buffer" temporary;
@@ -177,13 +187,16 @@ codeunit 81108 "TDET Round Trips"
         Source: RecordRef;
         Fields: List of [Integer];
     begin
-        Evaluate(Row.Reference, '9007199254740993');
+        Evaluate(Row.Reference, ValueText, 9);
         Source.GetTable(Row);
         Fields.Add(Row.FieldNo(Reference));
         Mgt.CreateExcelRow(Source, TempExcel, Fields, false, false);
         TempExcel.FindFirst();
-        Assert.AreEqual(TempExcel."Cell Type"::Text, TempExcel."Cell Type", 'Do not send a floating-point cell.');
-        Assert.AreEqual('9007199254740993', TempExcel."Cell Value as Text", 'Exact decimal digits');
+        if ExpectText then begin
+            Assert.AreEqual(TempExcel."Cell Type"::Text, TempExcel."Cell Type", 'Do not send a floating-point cell.');
+            Assert.AreEqual(ValueText, TempExcel."Cell Value as Text", 'Exact decimal digits');
+        end else
+            Assert.AreEqual(TempExcel."Cell Type"::Number, TempExcel."Cell Type", 'Keep short integers numeric.');
     end;
 
     local procedure EnableLog()

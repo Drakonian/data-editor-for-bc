@@ -550,6 +550,7 @@ codeunit 81001 "DET Data Editor Mgt."
         TxtBuilder: TextBuilder;
         DataAsInStream: InStream;
         DataAsOutStream: OutStream;
+        IntegerText: Text;
         i: Integer;
     begin
         TempExcelBuffer.NewRow();
@@ -567,8 +568,14 @@ codeunit 81001 "DET Data Editor Mgt."
                             TempExcelBuffer.AddColumn(FieldRefVar.OptionCaption().Split(',').IndexOf(FieldRefVar.Value()) - 1,
                                 false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Number);
                         FieldRefVar.Type::BigInteger:
-                            // Preserve identifiers beyond Excel's 15 significant digits.
-                            TempExcelBuffer.AddColumn(Format(FieldRefVar.Value(), 0, 9), false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Text);
+                            begin
+                                // Preserve numeric cells for up to 15 digits, excluding the sign.
+                                IntegerText := Format(FieldRefVar.Value(), 0, 9);
+                                if StrLen(DelChr(IntegerText, '=', '-')) > 15 then
+                                    TempExcelBuffer.AddColumn(IntegerText, false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Text)
+                                else
+                                    TempExcelBuffer.AddColumn(FieldRefVar.Value(), false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Number);
+                            end;
                         FieldRefVar.Type::Integer, FieldRefVar.Type::Decimal, FieldRefVar.Type::Boolean:
                             TempExcelBuffer.AddColumn(FieldRefVar.Value(), false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Number);
                         FieldRefVar.Type::Time:
