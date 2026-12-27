@@ -6748,6 +6748,7 @@ page 81000 "DET Data Editor Buffer"
 
     local procedure SetCustomSort()
     var
+        DataEditorSetup: Record "DET Data Editor Setup";
         KeyRec: Record "Key";
         PageKey: Page "DET Key";
     begin
@@ -6762,7 +6763,8 @@ page 81000 "DET Data Editor Buffer"
         CustomTableView := RecRef.GetView();
         // A new key changes entry numbers even when no source record changed.
         InitLoadDateTime := CurrentDateTime();
-        ReadRecord(1);
+        if DataEditorSetup.Get() then;
+        LoadData(DataEditorSetup."Number of Threads");
     end;
 
     local procedure InsertNewRecord()
