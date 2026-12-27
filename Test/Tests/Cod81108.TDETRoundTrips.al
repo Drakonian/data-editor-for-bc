@@ -150,6 +150,31 @@ codeunit 81108 "TDET Round Trips"
         Assert.AreEqual('Dog cat', Row.Description, 'The lowercase token must stay unchanged.');
     end;
 
+    [Test]
+    [TransactionModel(TransactionModel::AutoRollback)]
+    [HandlerFunctions('HandleEmptyFindWhat')]
+    procedure EmptyFindWhatShowsMessage()
+    var
+        Row: Record "TDET Round Trip Row";
+        Finder: Page "DET Find and Replace";
+        View: TestPage "DET Find and Replace";
+    begin
+        AddRow(Row, 'A', 'Cat');
+        Finder.SetRecordInfo(Database::"TDET Round Trip Row", Row.TableName(), true, '');
+        View.Trap();
+        Finder.Run();
+        View.ReplaceWith.SetValue('Dog');
+        View.FindReplaceAll.Invoke();
+        Row.Get('A');
+        Assert.AreEqual('Cat', Row.Description, 'Nothing must be replaced.');
+    end;
+
+    [MessageHandler]
+    procedure HandleEmptyFindWhat(Message: Text[1024])
+    begin
+        Assert.AreEqual('Enter the text to find in the Find What field.', Message, 'Unexpected message.');
+    end;
+
     [SendNotificationHandler]
     procedure HandleSummary(var Notification: Notification): Boolean
     begin

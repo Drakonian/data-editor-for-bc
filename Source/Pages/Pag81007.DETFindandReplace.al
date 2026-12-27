@@ -148,8 +148,10 @@ page 81007 "DET Find and Replace"
         FieldNo: Integer;
         IsLogEnabled: Boolean;
     begin
-        if FindWhat = '' then
+        if FindWhat = '' then begin
+            Message(EmptyFindWhatMsg);
             exit;
+        end;
         Rec.Reset();
         Rec.DeleteAll();
 
@@ -337,6 +339,7 @@ page 81007 "DET Find and Replace"
 
     var
         DataOperations: Codeunit "DET Data Operations";
+        EmptyFindWhatMsg: Label 'Enter the text to find in the Find What field.';
         FieldsFoundLbl: Label '%1 field(s) %2.', Comment = '%1 = Number of entries, %2 Found or Found & Replaced';
         FindWhat: Text;
         ReplaceWith: Text;

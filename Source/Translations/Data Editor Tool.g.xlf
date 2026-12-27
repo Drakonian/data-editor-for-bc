@@ -4723,6 +4723,11 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page DET Find and Replace - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 77930169 - NamedType 3534415021" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enter the text to find in the Find What field.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DET Find and Replace - NamedType EmptyFindWhatMsg</note>
+        </trans-unit>
         <trans-unit id="Page 77930169 - NamedType 163739095" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1 field(s) %2.</source>
           <note from="Developer" annotates="general" priority="2">%1 = Number of entries, %2 Found or Found &amp; Replaced</note>
