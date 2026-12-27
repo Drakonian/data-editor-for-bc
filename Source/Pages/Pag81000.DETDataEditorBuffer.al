@@ -6544,8 +6544,8 @@ page 81000 "DET Data Editor Buffer"
 
                 trigger OnAction()
                 begin
-                    RemoveDeletedRows();
                     RefreshData();
+                    RemoveDeletedRows();
                 end;
             }
             action(ExportTableData)
@@ -7007,19 +7007,27 @@ page 81000 "DET Data Editor Buffer"
         TempRows.DeleteAll();
     end;
 
-    // The modified-since query cannot return a deletion. Reconcile only on
-    // explicit refresh, without rewriting timestamps on unchanged buffer rows.
+    // The modified-since query in RefreshData cannot return a deletion. Call this
+    // after RefreshData, so that new source rows are already in the buffer and
+    // extra buffer rows can only mean that rows left the source view.
     local procedure RemoveDeletedRows()
     var
         TempRows: Record "DET Data Editor Buffer" temporary;
         Source: RecordRef;
         LiveIds: Dictionary of [RecordId, Boolean];
     begin
-        // One scan of identities, rather than a database lookup per buffer row.
         Source.Open(RecRef.Number());
         if CustomTableView <> '' then
             Source.SetView(CustomTableView);
         Source.ReadIsolation := Source.ReadIsolation::ReadCommitted;
+
+        // Page filters must not affect the comparison.
+        TempRows.Copy(Rec, true);
+        TempRows.Reset();
+        if TempRows.Count() <= DataOperations.Count(Source) then
+            exit;
+
+        // One scan of identities, rather than a database lookup per buffer row.
         Source.SetLoadFields(Source.SystemIdNo());
         if DataOperations.FindSetRecord(Source) then
             repeat
@@ -7027,13 +7035,14 @@ page 81000 "DET Data Editor Buffer"
             until DataOperations.NextRecord(Source) = 0;
         Source.Close();
 
-        TempRows.Copy(Rec, true);
-        TempRows.Reset();
         if TempRows.FindSet() then
             repeat
                 if not LiveIds.ContainsKey(TempRows."Source Record ID") then
                     TempRows.Delete();
             until TempRows.Next() = 0;
+
+        // The current row may have been removed.
+        if Rec.Find('=><') then;
     end;
 
     local procedure RefreshData()

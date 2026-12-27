@@ -40,6 +40,24 @@ codeunit 81108 "TDET Round Trips"
     end;
 
     [Test]
+    [TransactionModel(TransactionModel::AutoRollback)]
+    procedure RefreshReplacesDeletedRowWithNewRow()
+    var
+        Row: Record "TDET Round Trip Row";
+        Buffer: TestPage "DET Data Editor Buffer";
+    begin
+        // The source count stays the same, so the new row must be read before counting.
+        AddRow(Row, 'A', 'gone');
+        OpenBuffer(Buffer);
+        Row.Delete();
+        AddRow(Row, 'B', 'new');
+        Buffer.Refresh.Invoke();
+        Assert.IsTrue(Buffer.First(), 'Expected the new row.');
+        Assert.AreEqual('B', Buffer."Text Value 2".Value(), 'Only the new row must remain.');
+        Assert.IsFalse(Buffer.Next(), 'The deleted row must not remain in the buffer.');
+    end;
+
+    [Test]
     [HandlerFunctions('SelectDescriptionKey')]
     [TransactionModel(TransactionModel::AutoRollback)]
     procedure SortRebuildsUnchangedRows()
