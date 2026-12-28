@@ -2,6 +2,10 @@ codeunit 81104 "TDET Data Editor Permissions"
 {
     Subtype = Test;
     TestPermissions = Restrictive;
+    // In BC 18 tests cannot insert into posted tables directly, even with SUPER, so test data needs these permissions.
+    // They do not extend to the Data Editor objects under test.
+    Permissions = tabledata "Sales Invoice Header" = rim, tabledata "Cust. Ledger Entry" = rim, tabledata "Vendor Ledger Entry" = rim,
+        tabledata "Detailed Cust. Ledg. Entry" = ri, tabledata "Detailed Vendor Ledg. Entry" = ri;
 
     var
         Assert: Codeunit "Library Assert";
@@ -71,7 +75,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         SetUpperPermissions();
 
-        LibrarySales.MockCustLedgerEntryWithAmount(CustLedgerEntry, LibrarySales.CreateCustomerNo());
+        MockCustLedgerEntryWithAmount(CustLedgerEntry, LibrarySales.CreateCustomerNo());
         CustLedgerEntry.Description := LibraryRandom.RandText(MaxStrLen(CustLedgerEntry.Description)).Substring(1, MaxStrLen(CustLedgerEntry.Description));
         CustLedgerEntry.Modify();
 
@@ -149,7 +153,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         SetUpperPermissions();
 
-        LibrarySales.MockCustLedgerEntryWithAmount(CustLedgerEntry, LibrarySales.CreateCustomerNo());
+        MockCustLedgerEntryWithAmount(CustLedgerEntry, LibrarySales.CreateCustomerNo());
         CustLedgerEntry.Description := LibraryRandom.RandText(MaxStrLen(CustLedgerEntry.Description)).Substring(1, MaxStrLen(CustLedgerEntry.Description));
         CustLedgerEntry.Modify();
 
@@ -191,7 +195,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         SetUpperPermissions();
 
-        LibrarySales.MockCustLedgerEntryWithAmount(CustLedgerEntry, LibrarySales.CreateCustomerNo());
+        MockCustLedgerEntryWithAmount(CustLedgerEntry, LibrarySales.CreateCustomerNo());
         CustLedgerEntry.Description := LibraryRandom.RandText(MaxStrLen(CustLedgerEntry.Description)).Substring(1, MaxStrLen(CustLedgerEntry.Description));
         CustLedgerEntry.Modify();
 
@@ -273,7 +277,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         SetUpperPermissions();
 
-        LibrarySales.MockCustLedgerEntryWithAmount(CustLedgerEntry, LibrarySales.CreateCustomerNo());
+        MockCustLedgerEntryWithAmount(CustLedgerEntry, LibrarySales.CreateCustomerNo());
         CustLedgerEntry.Description := LibraryRandom.RandText(MaxStrLen(CustLedgerEntry.Description)).Substring(1, MaxStrLen(CustLedgerEntry.Description));
         CustLedgerEntry."Document Type" := CustLedgerEntry."Document Type"::Invoice;
         CustLedgerEntry.Modify();
@@ -543,6 +547,28 @@ codeunit 81104 "TDET Data Editor Permissions"
         SalesInvoiceHeader."Posting Description" := LibraryRandom.RandText(MaxStrLen(SalesInvoiceHeader."Posting Description")).Substring(1, MaxStrLen(SalesInvoiceHeader."Posting Description"));
         SalesInvoiceHeader."Sell-to Customer No." := LibrarySales.CreateCustomerNo();
         SalesInvoiceHeader.Insert();
+    end;
+
+    local procedure MockCustLedgerEntryWithAmount(var CustLedgerEntry: Record "Cust. Ledger Entry"; CustomerNo: Code[20])
+    var
+        DetailedCustLedgEntry: Record "Detailed Cust. Ledg. Entry";
+    begin
+        CustLedgerEntry.Init();
+        CustLedgerEntry."Entry No." := LibraryUtility.GetNewRecNo(CustLedgerEntry, CustLedgerEntry.FieldNo("Entry No."));
+        CustLedgerEntry."Customer No." := CustomerNo;
+        CustLedgerEntry."Posting Date" := WorkDate();
+        CustLedgerEntry.Insert();
+
+        DetailedCustLedgEntry.Init();
+        DetailedCustLedgEntry."Entry No." := LibraryUtility.GetNewRecNo(DetailedCustLedgEntry, DetailedCustLedgEntry.FieldNo("Entry No."));
+        DetailedCustLedgEntry."Cust. Ledger Entry No." := CustLedgerEntry."Entry No.";
+        DetailedCustLedgEntry."Customer No." := CustLedgerEntry."Customer No.";
+        DetailedCustLedgEntry."Posting Date" := WorkDate();
+        DetailedCustLedgEntry."Entry Type" := DetailedCustLedgEntry."Entry Type"::"Initial Entry";
+        DetailedCustLedgEntry."Document Type" := DetailedCustLedgEntry."Document Type"::Invoice;
+        DetailedCustLedgEntry.Amount := LibraryRandom.RandDec(100, 2);
+        DetailedCustLedgEntry."Amount (LCY)" := DetailedCustLedgEntry.Amount;
+        DetailedCustLedgEntry.Insert();
     end;
 
     procedure MockVendorLedgerEntryWithAmount(var VendorLedgerEntry: Record "Vendor Ledger Entry"; VendorNo: Code[20])
