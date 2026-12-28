@@ -9,7 +9,7 @@
   "EULA": "https://volodver.com/license-terms/",
   "help": "https://volodver.com/contacts/",
   "url": "https://volodver.com/apps/data-editor-tool/",
-  "logo": "./logo.png",
+  "logo": "./Logo.png",
   "dependencies": [
     {
       "id": "dd0be2ea-f733-4d65-bb34-a28f4624fb14",

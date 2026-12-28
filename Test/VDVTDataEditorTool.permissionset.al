@@ -11,5 +11,8 @@ permissionset 72996800 "VDVT DataEditorTool"
         codeunit "VDVT Library - Data Editor" = X,
         codeunit "VDVT Msg On Customer Delete" = X,
         codeunit "VDVT Msg On SalesHeader Insert" = X,
-        codeunit "VDVT Record Cache And Refresh" = X;
+        codeunit "VDVT Record Cache And Refresh" = X,
+        codeunit "VDVT Round Trips" = X,
+        table "VDVT Round Trip Row" = X,
+        tabledata "VDVT Round Trip Row" = RIMD;
 }
