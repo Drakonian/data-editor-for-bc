@@ -71,6 +71,16 @@ page 72995577 "VDV Edit Value"
                     end;
                 }
             }
+            group("VDV BigInteger")
+            {
+                Visible = IsBigIntegerValue;
+                ShowCaption = false;
+                field(BigIntegerValue; BigIntegerValue)
+                {
+                    ApplicationArea = All;
+                    ShowCaption = false;
+                }
+            }
             group("VDV Date")
             {
                 Visible = IsDateValue;
@@ -181,6 +191,11 @@ page 72995577 "VDV Edit Value"
                     Evaluate(BooleanValue, InitValue);
                     IsBooleanValue := true;
                 end;
+            FieldInfo.Type::BigInteger:
+                begin
+                    Evaluate(BigIntegerValue, InitValue);
+                    IsBigIntegerValue := true;
+                end;
             FieldInfo.Type::Integer:
                 begin
                     Evaluate(IntegerValue, InitValue);
@@ -228,6 +243,8 @@ page 72995577 "VDV Edit Value"
                 result := CodeValue;
             IsTextValue:
                 result := TextValue;
+            IsBigIntegerValue:
+                result := BigIntegerValue;
             IsIntegerValue:
                 result := IntegerValue;
             IsDecimalValue:
@@ -257,6 +274,8 @@ page 72995577 "VDV Edit Value"
         BooleanValue: Boolean;
         CodeValue: code[2048];
         TextValue: Text[2048];
+        IsBigIntegerValue: Boolean;
+        BigIntegerValue: BigInteger;
         IntegerValue: Integer;
         DecimalValue: Decimal;
         DateValue: Date;

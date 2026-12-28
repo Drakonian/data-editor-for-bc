@@ -6545,6 +6545,7 @@ page 72995575 "VDV Data Editor Buffer"
                 trigger OnAction()
                 begin
                     RefreshData();
+                    RemoveDeletedRows();
                 end;
             }
             action(ExportTableData)
@@ -6660,7 +6661,7 @@ page 72995575 "VDV Data Editor Buffer"
             exit;
         if Rec.FindSet() then
             repeat
-                DataOperations.GetRecord(RecRef, Rec."Source Record ID");
+                DataOperations.RequireRecord(RecRef, Rec."Source Record ID");
                 xRecRef := RecRef.Duplicate();
                 FieldRefVar := RecRef.Field(TempVDVField."Field Id");
                 xFieldRefVar := xRecRef.Field(TempVDVField."Field Id");
@@ -6726,7 +6727,7 @@ page 72995575 "VDV Data Editor Buffer"
 
         if Rec.FindSet() then
             repeat
-                DataOperations.GetRecord(RecRef, Rec."Source Record ID");
+                DataOperations.RequireRecord(RecRef, Rec."Source Record ID");
                 xRecRef := RecRef.Duplicate();
                 CopyFromFieldRef := RecRef.Field(CopyFromFieldNo);
                 if CopyFromFieldRef.Class() = FieldClass::FlowField then
@@ -6747,6 +6748,7 @@ page 72995575 "VDV Data Editor Buffer"
 
     local procedure SetCustomSort()
     var
+        DataEditorSetup: Record "VDV Data Editor Setup";
         KeyRec: Record "Key";
         PageKey: Page "VDV Key";
     begin
@@ -6759,7 +6761,10 @@ page 72995575 "VDV Data Editor Buffer"
         PageKey.GetRecord(KeyRec);
         RecRef.CurrentKeyIndex(KeyRec."No.");
         CustomTableView := RecRef.GetView();
-        RefreshData(); // hard reset to rebuild view...
+        // A new key changes entry numbers even when no source record changed.
+        InitLoadDateTime := CurrentDateTime();
+        if DataEditorSetup.Get() then;
+        LoadData(DataEditorSetup."Number of Threads");
     end;
 
     local procedure InsertNewRecord()
@@ -6792,8 +6797,10 @@ page 72995575 "VDV Data Editor Buffer"
         DataEditorMgt: Codeunit "VDV Data Editor Mgt.";
         SourceRecRef: RecordRef;
     begin
-        if DataOperations.GetRecord(SourceRecRef, SourceRecordID) then
-            DataOperations.DeleteRecord(SourceRecRef, not WithoutValidate);
+        if not DataOperations.GetRecord(SourceRecRef, SourceRecordID) then
+            exit;
+        if not DataOperations.DeleteRecord(SourceRecRef, not WithoutValidate) then
+            Error(DeleteFailedErr, SourceRecordID);
 
         if IsLogEnabled then
             DataEditorMgt.LogDelete(RecRef.Number(), SourceRecordID, not WithoutValidate);
@@ -6910,8 +6917,10 @@ page 72995575 "VDV Data Editor Buffer"
         RecRef.ReadIsolation := RecRef.ReadIsolation::ReadCommitted;
         TotalRecordCount := DataOperations.Count(RecRef);
 
-        if TotalRecordCount = 0 then
+        if TotalRecordCount = 0 then begin
+            ClearBufferRows();
             exit;
+        end;
 
         IsParallelRun := (NumberOfThreads > 1) and (TotalRecordCount > 500);
 
@@ -6989,6 +6998,53 @@ page 72995575 "VDV Data Editor Buffer"
 
         if not Rec.IsEmpty() then
             Rec.FindFirst();
+    end;
+
+    local procedure ClearBufferRows()
+    var
+        TempRows: Record "VDV Data Editor Buffer" temporary;
+    begin
+        TempRows.Copy(Rec, true);
+        TempRows.Reset();
+        TempRows.DeleteAll();
+    end;
+
+    // The modified-since query in RefreshData cannot return a deletion. Call this
+    // after RefreshData, so that new source rows are already in the buffer and
+    // extra buffer rows can only mean that rows left the source view.
+    local procedure RemoveDeletedRows()
+    var
+        TempRows: Record "VDV Data Editor Buffer" temporary;
+        Source: RecordRef;
+        LiveIds: Dictionary of [RecordId, Boolean];
+    begin
+        Source.Open(RecRef.Number());
+        if CustomTableView <> '' then
+            Source.SetView(CustomTableView);
+        Source.ReadIsolation := Source.ReadIsolation::ReadCommitted;
+
+        // Page filters must not affect the comparison.
+        TempRows.Copy(Rec, true);
+        TempRows.Reset();
+        if TempRows.Count() <= DataOperations.Count(Source) then
+            exit;
+
+        // One scan of identities, rather than a database lookup per buffer row.
+        Source.SetLoadFields(Source.SystemIdNo());
+        if DataOperations.FindSetRecord(Source) then
+            repeat
+                LiveIds.Add(Source.RecordId(), true);
+            until DataOperations.NextRecord(Source) = 0;
+        Source.Close();
+
+        if TempRows.FindSet() then
+            repeat
+                if not LiveIds.ContainsKey(TempRows."Source Record ID") then
+                    TempRows.Delete();
+            until TempRows.Next() = 0;
+
+        // The current row may have been removed.
+        if Rec.Find('=><') then;
     end;
 
     local procedure RefreshData()
@@ -7088,7 +7144,7 @@ page 72995575 "VDV Data Editor Buffer"
         if DataEditorMgt.IsFieldIsPartOfPK(RecRef, FieldRefVar) then begin
             DataEditorMgt.RenamePKField(RecRef, FieldRefVar, Rec."Source Record ID", NewValue);
             if IsLogEnabled then
-                DataEditorMgt.LogRename(RecRef.Number(), FieldRefVar.Number(), RecRef.RecordId(), xFieldRefVar, FieldRefVar, true);
+                DataEditorMgt.LogRename(RecRef.Number(), FieldRefVar.Number(), RecRef.RecordId(), xFieldRefVar, FieldRefVar, not WithoutValidate);
             exit;
         end;
         if WithoutValidate then
@@ -8004,6 +8060,7 @@ page 72995575 "VDV Data Editor Buffer"
         IsTempRecordErr: Label 'You cannot create records in the temporary table.';
         ProcessingLbl: Label 'Processing';
         RecordIsInsertedLbl: Label 'Record %1 is inserted.', Comment = '%1 = RecordId of new record.';
+        DeleteFailedErr: Label 'Could not delete %1. Refresh the buffer and try again.', Comment = '%1 = Source record ID';
         DeleteAllLbl: Label 'Are sure you want to delete %1 entries?', Comment = '%1 = Count of entries.';
         ColumnUpdateConfirmLbl: Label 'Are you sure you want to update the %1 for %2 %3 entries?', Comment = '%1 = Field Caption., %2 = Record Count, %3 = Record name';
         ColumnCopyToConfirmLbl: Label 'Are you sure you want to copy column %1 to column %2 for %3 %4 entries?', Comment = '%1 = Field Caption Copy From, %2 = Field Caption Copy To, %3 = Record Count, %4 = Record Name';
