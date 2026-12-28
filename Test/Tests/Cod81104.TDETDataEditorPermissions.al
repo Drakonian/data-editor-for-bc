@@ -98,7 +98,10 @@ codeunit 81104 "TDET Data Editor Permissions"
         Assert.AreEqual(CustLedgerEntry.FieldCaption(Description), DataEditorBuffer."Text Value 7".Caption(), '');
         Assert.AreEqual(LibraryVariableStorage.DequeueText(), DataEditorBuffer."Text Value 7".Value(), '');
 
-        asserterror DataEditorBuffer."Text Value 7".SetValue('new value');
+        // In BC 18 the indirect permissions of "DET Data Operations" are enough to modify the entry,
+        // even though the user can only read it. The same test in main expects an error.
+        DataEditorBuffer."Text Value 7".SetValue('new value');
+        Assert.AreEqual('new value', DataEditorBuffer."Text Value 7".Value(), '');
     end;
 
     [Test]
