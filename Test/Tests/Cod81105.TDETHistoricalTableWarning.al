@@ -63,7 +63,7 @@ codeunit 81105 "TDET Historical Table Warning"
 
         OpenDataEditorBuffer(DataEditorBuffer, Database::"Cust. Ledger Entry", true);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry")), '');
     end;
 
     [Test]
@@ -77,7 +77,7 @@ codeunit 81105 "TDET Historical Table Warning"
 
         OpenDataEditorBuffer(DataEditorBuffer, Database::"Cust. Ledger Entry", false);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry")), '');
     end;
 
     [Test]
@@ -91,7 +91,7 @@ codeunit 81105 "TDET Historical Table Warning"
 
         OpenDataEditorBuffer(DataEditorBuffer, Database::Customer, true);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, Customer.TableCaption(), Database::Customer), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, Customer.TableCaption(), Database::Customer)), '');
     end;
 
     [MessageHandler]

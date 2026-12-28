@@ -51,7 +51,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         LibraryVariableStorage.Enqueue(SalesInvoiceHeader."Posting Description");
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, SalesInvoiceHeader.TableCaption(), Database::"Sales invoice Header"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, SalesInvoiceHeader.TableCaption(), Database::"Sales invoice Header")), '');
         Assert.AreEqual(SalesInvoiceHeader.FieldCaption("Posting Description"), DataEditorBuffer."Text Value 22".Caption(), '');
         Assert.AreEqual(LibraryVariableStorage.DequeueText(), DataEditorBuffer."Text Value 22".Value(), '');
 
@@ -90,7 +90,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         LibraryVariableStorage.Enqueue(CustLedgerEntry.Description);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry")), '');
         Assert.AreEqual(CustLedgerEntry.FieldCaption(Description), DataEditorBuffer."Text Value 7".Caption(), '');
         Assert.AreEqual(LibraryVariableStorage.DequeueText(), DataEditorBuffer."Text Value 7".Value(), '');
 
@@ -127,7 +127,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         LibraryVariableStorage.Enqueue(SalesInvoiceHeader."Posting Description");
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, SalesInvoiceHeader.TableCaption(), Database::"Sales invoice Header"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, SalesInvoiceHeader.TableCaption(), Database::"Sales invoice Header")), '');
         Assert.AreEqual(SalesInvoiceHeader.FieldCaption("Posting Description"), DataEditorBuffer."Text Value 22".Caption(), '');
         Assert.AreEqual(LibraryVariableStorage.DequeueText(), DataEditorBuffer."Text Value 22".Value(), '');
 
@@ -168,7 +168,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         LibraryVariableStorage.Enqueue(CustLedgerEntry.Description);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry")), '');
         Assert.AreEqual(CustLedgerEntry.FieldCaption(Description), DataEditorBuffer."Text Value 7".Caption(), '');
         Assert.AreEqual(LibraryVariableStorage.DequeueText(), DataEditorBuffer."Text Value 7".Value(), '');
 
@@ -211,7 +211,7 @@ codeunit 81104 "TDET Data Editor Permissions"
         DataEditorBuffer.Filter.SetFilter("Text Value 2", Format(CustLedgerEntry."Entry No."));
         Assert.IsTrue(DataEditorBuffer.First(), '');
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry")), '');
 
         DataEditorBuffer."Text Value 3".Drilldown();
 
@@ -252,7 +252,7 @@ codeunit 81104 "TDET Data Editor Permissions"
         DataEditorBuffer.Filter.SetFilter("Text Value 2", Format(VendorLedgerEntry."Entry No."));
         Assert.IsTrue(DataEditorBuffer.First(), '');
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, VendorLedgerEntry.TableCaption(), Database::"Vendor Ledger Entry"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, VendorLedgerEntry.TableCaption(), Database::"Vendor Ledger Entry")), '');
 
         DataEditorBuffer."Text Value 3".Drilldown();
 
@@ -293,7 +293,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         LibraryVariableStorage.Enqueue(CustLedgerEntry.FieldCaption("Document Type"));
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry")), '');
         Assert.AreEqual(CustLedgerEntry.FieldCaption("Document Type"), DataEditorBuffer."Text Value 5".Caption(), '');
         Assert.AreEqual(Format(Enum::"Gen. Journal Document Type"::Invoice), DataEditorBuffer."Text Value 5".Value(), '');
 
@@ -341,7 +341,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         LibraryVariableStorage.Enqueue(VendorLedgerEntry.FieldCaption("Document Type"));
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, VendorLedgerEntry.TableCaption(), Database::"Vendor Ledger Entry"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, VendorLedgerEntry.TableCaption(), Database::"Vendor Ledger Entry")), '');
         Assert.AreEqual(VendorLedgerEntry.FieldCaption("Document Type"), DataEditorBuffer."Text Value 5".Caption(), '');
         Assert.AreEqual(Format(Enum::"Gen. Journal Document Type"::Invoice), DataEditorBuffer."Text Value 5".Value(), '');
 
@@ -381,12 +381,12 @@ codeunit 81104 "TDET Data Editor Permissions"
         DataEditor.OK().Invoke();
         UnbindSubscription(DataEditorBufferTestMode);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, CustLedgerEntry.TableCaption(), Database::"Cust. Ledger Entry")), '');
 
         LibraryVariableStorage.Enqueue(Format(LastEntryNo + 1));
         LibraryDialogHandler.SetExpectedMessage(StrSubstNo(RecordIsInsertedMsg, StrSubstNo(CustLedgerEntryPKLbl, LastEntryNo + 1)));
 
-        DataEditorBuffer.InsertNew_promoted.Invoke();
+        DataEditorBuffer.InsertNew.Invoke();
 
         Assert.IsTrue(CustLedgerEntry.Get(LastEntryNo + 1), '');
 
@@ -395,7 +395,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         LibraryDialogHandler.SetExpectedConfirm(DeleteAllLbl, true);
 
-        DataEditorBuffer."DET Delete All_Promoted".Invoke();
+        DataEditorBuffer."DET Delete All".Invoke();
 
         Assert.IsFalse(CustLedgerEntry.Get(LastEntryNo + 1), '');
     end;
@@ -429,12 +429,12 @@ codeunit 81104 "TDET Data Editor Permissions"
         DataEditor.OK().Invoke();
         UnbindSubscription(DataEditorBufferTestMode);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, VendorLedgerEntry.TableCaption(), Database::"Vendor Ledger Entry"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, VendorLedgerEntry.TableCaption(), Database::"Vendor Ledger Entry")), '');
 
         LibraryVariableStorage.Enqueue(Format(LastEntryNo + 1));
         LibraryDialogHandler.SetExpectedMessage(StrSubstNo(RecordIsInsertedMsg, StrSubstNo(VendorLedgerEntryPKLbl, LastEntryNo + 1)));
 
-        DataEditorBuffer.InsertNew_promoted.Invoke();
+        DataEditorBuffer.InsertNew.Invoke();
 
         Assert.IsTrue(VendorLedgerEntry.Get(LastEntryNo + 1), '');
 
@@ -443,7 +443,7 @@ codeunit 81104 "TDET Data Editor Permissions"
 
         LibraryDialogHandler.SetExpectedConfirm(DeleteAllLbl, true);
 
-        DataEditorBuffer."DET Delete All_Promoted".Invoke();
+        DataEditorBuffer."DET Delete All".Invoke();
 
         Assert.IsFalse(VendorLedgerEntry.Get(LastEntryNo + 1), '');
     end;

@@ -5262,6 +5262,7 @@ page 81000 "DET Data Editor Buffer"
         Counter: Integer;
         FieldID: Integer;
         FieldInfoDictionaty: Dictionary of [Integer, Text];
+        SystemFieldNoList: List of [Integer];
         StartBufferFieldNo: Integer;
         PageCaptionLbl: Label '%1 (%2)', Comment = '%1 = Table Caption, %2 = Table Number', Locked = true;
     begin
@@ -5274,9 +5275,15 @@ page 81000 "DET Data Editor Buffer"
 
         TableNumber := TableNo;
 
-        //By +5 we will loop through system fields as well
-        for FieldID := 1 to (RecRef.FieldCount() + 5) do begin
-            FieldRefVar := RecRef.FieldIndex(FieldID);
+        SystemFieldNoList.AddRange(RecRef.SystemIdNo(), RecRef.SystemCreatedAtNo(), RecRef.SystemCreatedByNo(),
+            RecRef.SystemModifiedAtNo(), RecRef.SystemModifiedByNo());
+
+        //Loop through table fields first and then through system fields
+        for FieldID := 1 to (RecRef.FieldCount() + SystemFieldNoList.Count()) do begin
+            if FieldID <= RecRef.FieldCount() then
+                FieldRefVar := RecRef.FieldIndex(FieldID)
+            else
+                FieldRefVar := RecRef.Field(SystemFieldNoList.Get(FieldID - RecRef.FieldCount()));
             FieldRec.SetRange("No.", FieldRefVar.Number());
             SkipField := (FieldRefVar.Class() = FieldClass::FlowFilter) or
                     ((FieldRefVar.Class() = FieldClass::FlowField) and ExcludeFlowFields) or
@@ -5449,7 +5456,6 @@ page 81000 "DET Data Editor Buffer"
         Source.Open(RecRef.Number());
         if CustomTableView <> '' then
             Source.SetView(CustomTableView);
-        Source.ReadIsolation := Source.ReadIsolation::ReadCommitted;
 
         // Page filters must not affect the comparison.
         TempRows.Copy(Rec, true);

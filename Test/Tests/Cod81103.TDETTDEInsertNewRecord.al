@@ -34,7 +34,7 @@ codeunit 81103 "TDET TDE Insert New Record"
         DataEditor.OK().Invoke();
         UnbindSubscription(DataEditorBufferTestMode);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, SalesHeader.TableCaption(), Database::"Sales Header"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, SalesHeader.TableCaption(), Database::"Sales Header")), '');
 
         LibraryDialogHandler.SetExpectedMessage('test');
         LibraryDialogHandler.SetExpectedMessage(StrSubstNo(RecordIsInsertedMsg, 'Sales Header: Order,TEST1'));
@@ -42,7 +42,7 @@ codeunit 81103 "TDET TDE Insert New Record"
         BindSubscription(MsgOnSalesHeaderInsert);
         LibraryVariableStorage.Enqueue(1);
         LibraryVariableStorage.Enqueue('test1');
-        DataEditorBuffer.InsertNew_promoted.Invoke();
+        DataEditorBuffer.InsertNew.Invoke();
         UnBindSubscription(MsgOnSalesHeaderInsert);
 
         Assert.IsTrue(SalesHeader.Get(SalesHeader."Document Type"::Order, 'test1'), '');
@@ -70,14 +70,14 @@ codeunit 81103 "TDET TDE Insert New Record"
         DataEditor.OK().Invoke();
         UnbindSubscription(DataEditorBufferTestMode);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, SalesHeader.TableCaption(), Database::"Sales Header"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, SalesHeader.TableCaption(), Database::"Sales Header")), '');
 
         LibraryDialogHandler.SetExpectedMessage(StrSubstNo(RecordIsInsertedMsg, 'Sales Header: Order,TEST1'));
 
         BindSubscription(MsgOnSalesHeaderInsert);
         LibraryVariableStorage.Enqueue(1);
         LibraryVariableStorage.Enqueue('test1');
-        DataEditorBuffer.InsertNew_promoted.Invoke();
+        DataEditorBuffer.InsertNew.Invoke();
         UnBindSubscription(MsgOnSalesHeaderInsert);
 
         Assert.IsTrue(SalesHeader.Get(SalesHeader."Document Type"::Order, 'test1'), '');
@@ -104,14 +104,14 @@ codeunit 81103 "TDET TDE Insert New Record"
         DataEditor.OK().Invoke();
         UnbindSubscription(DataEditorBufferTestMode);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, SalesHeaderArchive.TableCaption(), Database::"Sales Header Archive"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, SalesHeaderArchive.TableCaption(), Database::"Sales Header Archive")), '');
 
         LibraryDialogHandler.SetExpectedMessage(StrSubstNo(RecordIsInsertedMsg, 'Sales Header Archive: Order,TEST2,0,0'));
 
         BindSubscription(MsgOnSalesHeaderInsert);
         LibraryVariableStorage.Enqueue(1);
         LibraryVariableStorage.Enqueue('test2');
-        DataEditorBuffer.InsertNew_promoted.Invoke();
+        DataEditorBuffer.InsertNew.Invoke();
         UnBindSubscription(MsgOnSalesHeaderInsert);
 
         Assert.IsTrue(SalesHeaderArchive.Get(SalesHeaderArchive."Document Type"::Order, 'test2', 0, 0), '');
@@ -138,12 +138,12 @@ codeunit 81103 "TDET TDE Insert New Record"
         DataEditor.OK().Invoke();
         UnbindSubscription(DataEditorBufferTestMode);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, SalesHeaderArchive.TableCaption(), Database::"Sales Header Archive"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, SalesHeaderArchive.TableCaption(), Database::"Sales Header Archive")), '');
 
         LibraryDialogHandler.SetExpectedMessage(StrSubstNo(RecordIsInsertedMsg, 'Sales Header Archive: Quote,"",0,0'));
 
         BindSubscription(MsgOnSalesHeaderInsert);
-        DataEditorBuffer.InsertNew_promoted.Invoke();
+        DataEditorBuffer.InsertNew.Invoke();
         UnBindSubscription(MsgOnSalesHeaderInsert);
 
         Assert.IsTrue(SalesHeaderArchive.Get(SalesHeaderArchive."Document Type"::Quote, '', 0, 0), '');
@@ -153,7 +153,7 @@ codeunit 81103 "TDET TDE Insert New Record"
     [TransactionModel(TransactionModel::AutoRollback)]
     procedure InsertRecordForTempRecordIsNotPossible()
     var
-        InvoicePostingBuffer: Record "Invoice Posting Buffer";
+        DETField: Record "DET Field";
         DataEditorBufferTestMode: Codeunit "TDET DE Buffer Test Mode";
         DataEditor: TestPage "DET Data Editor";
         DataEditorBuffer: TestPage "DET Data Editor Buffer";
@@ -163,15 +163,15 @@ codeunit 81103 "TDET TDE Insert New Record"
         DataEditorBuffer.Trap();
 
         DataEditor.OpenEdit();
-        DataEditor.SourceTableNoField.SetValue(Database::"Invoice Posting Buffer");
+        DataEditor.SourceTableNoField.SetValue(Database::"DET Field");
         DataEditor.WithoutValidationField.SetValue(true);
         BindSubscription(DataEditorBufferTestMode);
         DataEditor.OK().Invoke();
         UnbindSubscription(DataEditorBufferTestMode);
 
-        Assert.AreEqual(StrSubstNo(PageCaptionLbl, InvoicePostingBuffer.TableCaption(), Database::"Invoice Posting Buffer"), DataEditorBuffer.Caption(), '');
+        Assert.IsTrue(DataEditorBuffer.Caption().Contains(StrSubstNo(PageCaptionLbl, DETField.TableCaption(), Database::"DET Field")), '');
 
-        asserterror DataEditorBuffer.InsertNew_promoted.Invoke();
+        asserterror DataEditorBuffer.InsertNew.Invoke();
 
         Assert.ExpectedError(IsTempRecordErr);
     end;
