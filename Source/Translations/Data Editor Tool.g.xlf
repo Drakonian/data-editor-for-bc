@@ -1973,6 +1973,11 @@
           <note from="Developer" annotates="general" priority="2">%1 = Count of entries.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page DET Data Editor Buffer - NamedType DeleteAllLbl</note>
         </trans-unit>
+        <trans-unit id="Page 1713748232 - NamedType 2830925273" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Could not delete %1. Refresh the buffer and try again.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = Source record ID</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DET Data Editor Buffer - NamedType DeleteFailedErr</note>
+        </trans-unit>
         <trans-unit id="Page 1713748232 - NamedType 3844598882" size-unit="char" translate="yes" xml:space="preserve">
           <source>You cannot create records in the temporary table.</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -3737,6 +3742,11 @@
           <source>Find and Replace</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page DET Find and Replace - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 77930169 - NamedType 3534415021" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enter the text to find in the Find What field.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DET Find and Replace - NamedType EmptyFindWhatMsg</note>
         </trans-unit>
         <trans-unit id="Page 77930169 - NamedType 163739095" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1 field(s) %2.</source>
