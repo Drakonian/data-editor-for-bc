@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2021-2025 Volodymyr Dvernytskyi
+// SPDX-License-Identifier: MIT
+//
+// Original author — Volodymyr Dvernytskyi (Data Editor Tool)
 page 81001 "DET Data Editor"
 {
     Caption = 'Data Editor';
@@ -108,8 +112,8 @@ page 81001 "DET Data Editor"
                 field(ExcludeFlowFieldsField; ExcludeFlowFields)
                 {
                     ApplicationArea = All;
-                    ToolTip = 'Exclude FlowField''s from loading. For best performance, always exclude FlowField''s.';
-                    Caption = 'Exclude FlowField''s';
+                    ToolTip = 'Exclude FlowFields from loading. For best performance, always exclude FlowFields.';
+                    Caption = 'Exclude FlowFields';
 
                     trigger OnValidate()
                     begin
@@ -216,7 +220,7 @@ page 81001 "DET Data Editor"
         RecRef.Open(SourceTableNo);
         if TableView <> '' then
             RecRef.SetView(TableView);
-        NumberOfRecords := RecRef.Count();
+        NumberOfRecords := DataOperations.Count(RecRef);
     end;
 
     local procedure SetCustomFilter()
@@ -359,6 +363,7 @@ page 81001 "DET Data Editor"
     end;
 
     var
+        DataOperations: Codeunit "DET Data Operations";
         WithoutValidation: Boolean;
         ExcludeFlowFields: Boolean;
         ReadInParallel: Boolean;

@@ -1,24 +1,9 @@
+// SPDX-FileCopyrightText: 2021-2025 Volodymyr Dvernytskyi
+// SPDX-License-Identifier: MIT
+//
+// Original author — Volodymyr Dvernytskyi (Data Editor Tool)
 codeunit 81001 "DET Data Editor Mgt."
 {
-    Permissions = tabledata "Vendor Ledger Entry" = RMID, tabledata "FA Ledger Entry" = RMID, tabledata "Job Ledger Entry" = RMID, tabledata "Item Ledger Entry" = RMID,
-     tabledata "Res. Ledger Entry" = RMID, tabledata "Check Ledger Entry" = RMID, tabledata "Cust. Ledger Entry" = RMID, tabledata "Service Ledger Entry" = RMID,
-     tabledata "Capacity Ledger Entry" = RMID, tabledata "Employee Ledger Entry" = RMID, tabledata "Warranty Ledger Entry" = RMID, tabledata "Maintenance Ledger Entry" = RMID,
-     tabledata "Bank Account Ledger Entry" = RMID, tabledata "Ins. Coverage Ledger Entry" = RMID, tabledata "Payable Vendor Ledger Entry" = RMID, tabledata "Phys. Inventory Ledger Entry" = RMID,
-     tabledata "Payable Employee Ledger Entry" = RMID, tabledata "Detailed Employee Ledger Entry" = RMID, tabledata "Detailed Cust. Ledg. Entry" = RMID, tabledata "Detailed Vendor Ledg. Entry" = RMID,
-     tabledata "Sales Invoice Header" = RMID, tabledata "Sales Invoice Line" = RMID, tabledata "Sales Shipment Header" = RMID, tabledata "Sales Shipment Line" = RMID,
-     tabledata "Sales Cr.Memo Header" = RMID, tabledata "Sales Cr.Memo Line" = RMID, tabledata "Purch. Cr. Memo Hdr." = RMID, tabledata "Purch. Cr. Memo Line" = RMID,
-     tabledata "Purch. Inv. Header" = RMID, tabledata "Purch. Inv. Line" = RMID, tabledata "Purch. Rcpt. Header" = RMID, tabledata "Purch. Rcpt. Line" = RMID,
-     tabledata "Purchase Header Archive" = RMID, tabledata "Sales Line Archive" = RMID, tabledata "Sales Header Archive" = RMID, tabledata "Purchase Line Archive" = RMID,
-     tabledata "Sales Comment Line Archive" = RMID, tabledata "Purch. Comment Line Archive" = RMID, tabledata "Workflow Step Argument Archive" = RMID, tabledata "Workflow Record Change Archive" = RMID,
-     tabledata "Workflow Step Instance Archive" = RMID, tabledata "G/L Entry" = RMID, tabledata "Approval Entry" = RMID, tabledata "Warehouse Entry" = RMID,
-     tabledata "Value Entry" = RMID, tabledata "Item Register" = RMID, tabledata "G/L Register" = RIMD, tabledata "Vat Entry" = RMID, tabledata "Dimension Set Entry" = RIMD,
-     tabledata "Service Invoice Header" = RMID, TableData "Service Cr.Memo Header" = RMID, TableData "Issued Reminder Header" = RMID, TableData "Issued Fin. Charge Memo Header" = RMID,
-     tabledata "G/L Entry - VAT Entry Link" = RMID, tabledata "Item Application Entry" = RMID, tabledata "Item Application Entry History" = RMID,
-     tabledata "Return Shipment Header" = RMID, tabledata "Return Shipment Line" = RMID, tabledata "Return Receipt Header" = RMID, tabledata "Return Receipt Line" = RMID,
-     tabledata "Invt. Receipt Header" = RMID, tabledata "Invt. Receipt Line" = RMID, tabledata "Invt. Shipment Header" = RMID, tabledata "Invt. Shipment Line" = RMID,
-     tabledata "Pstd. Phys. Invt. Record Hdr" = RMID, tabledata "Pstd. Phys. Invt. Record Line" = RMID, tabledata "Pstd. Phys. Invt. Order Hdr" = RMID, tabledata "Pstd. Phys. Invt. Order Line" = RMID,
-     tabledata "Bank Account Statement Line" = RMID, tabledata "Change Log Entry" = RIMD, tabledata "Posted Approval Entry" = RIMD, tabledata "FA Register" = RIMD, tabledata "Post Value Entry to G/L" = RIMD;
-
     procedure GetNewColumnValue(var RecRef: RecordRef; var FieldRefVar: FieldRef; var SourceRecordId: RecordId; var TempNameValueBuffer: Record "Name/Value Buffer" temporary; WithValidate: Boolean): Boolean
     var
         FieldRec: Record Field;
@@ -32,7 +17,7 @@ codeunit 81001 "DET Data Editor Mgt."
         FieldNo: Integer;
         ResultVariant: Variant;
     begin
-        if not RecRef.Get(SourceRecordId) then
+        if not DataOperations.GetRecord(RecRef, SourceRecordId) then
             exit;
 
         if FieldRefVar.Class <> FieldClass::Normal then
@@ -62,7 +47,7 @@ codeunit 81001 "DET Data Editor Mgt."
 
         if IsFieldIsPartOfPK(RecRef, FieldRefVar) then begin
             xRecRef := RecRef.Duplicate();
-            xFieldRefVar := RecRef.Field(FieldRefVar.Number());
+            xFieldRefVar := xRecRef.Field(FieldRefVar.Number());
             if FieldRefVar.Type() = FieldRefVar.Type::Option then begin
                 Evaluate(FieldNo, TempNameValueBuffer.Name);
                 ResultVariant := FieldNo;
@@ -70,23 +55,23 @@ codeunit 81001 "DET Data Editor Mgt."
             RenamePKField(RecRef, FieldRefVar, SourceRecordId, ResultVariant);
             if FieldRefVar.Type() = FieldRefVar.Type::Option then begin
                 if WithValidate then
-                    FieldRefVar.Validate(TempNameValueBuffer.Name)
+                    DataOperations.ValidateFieldRefValue(FieldRefVar, TempNameValueBuffer.Name)
                 else
-                    FieldRefVar.Value(TempNameValueBuffer.Name);
+                    DataOperations.SetFieldRefValue(FieldRefVar, TempNameValueBuffer.Name);
             end else
                 if WithValidate then
-                    FieldRefVar.Validate(ResultVariant)
+                    DataOperations.ValidateFieldRefValue(FieldRefVar, ResultVariant)
                 else
-                    FieldRefVar.Value(ResultVariant);
+                    DataOperations.SetFieldRefValue(FieldRefVar, ResultVariant);
             if DataEditorSetup.Get() then
                 if DataEditorSetup."Enable Data Editor Log" then
-                    LogRename(RecRef.Number(), FieldRefVar.Number(), RecRef.RecordId(), xFieldRefVar, FieldRefVar, true);
+                    LogRename(RecRef.Number(), FieldRefVar.Number(), RecRef.RecordId(), xFieldRefVar, FieldRefVar, WithValidate);
             exit(true);
         end;
         if WithValidate then
-            FieldRefVar.Validate(ResultVariant)
+            DataOperations.ValidateFieldRefValue(FieldRefVar, ResultVariant)
         else
-            FieldRefVar.Value(ResultVariant);
+            DataOperations.SetFieldRefValue(FieldRefVar, ResultVariant);
         exit(true);
     end;
 
@@ -128,198 +113,14 @@ codeunit 81001 "DET Data Editor Mgt."
         ListOfFieldNo := PKFieldNoValueDict.Keys();
         foreach FieldNo in ListOfFieldNo do begin
             FieldRefVar := xRecRef.Field(FieldNo);
-            FieldRefVar.Value(TextValueAsVariant(FieldRefVar.Type, PKFieldNoValueDict.Get(FieldNo)));
+            DataOperations.SetFieldRefValue(FieldRefVar, TextValueAsVariant(FieldRefVar.Type, PKFieldNoValueDict.Get(FieldNo)));
         end;
-        IsFound := xRecRef.Find();
+        IsFound := DataOperations.FindRecord(xRecRef);
     end;
 
     procedure RenamePKField(var inRecRef: RecordRef; var FieldRefVar: FieldRef; var SourceRecordId: RecordId; NewValueAsVariant: Variant)
-    var
-        SingleInstanceStorage: Codeunit "DET Single Instance Storage";
-        RecordRefTemp: RecordRef;
-        xRecRef: RecordRef;
-        FieldRefVar2: FieldRef;
-        xFieldRefVar: FieldRef;
-        KeyRefVar: KeyRef;
-        KeyCount: Integer;
-        DictOfFieldKeyType: Dictionary of [Integer, Text];
-        KeyValueIndexRelDict: Dictionary of [Integer, Text[2048]];
     begin
-        KeyRefVar := inRecRef.KeyIndex(1);
-        xRecRef := inRecRef.Duplicate();
-        xFieldRefVar := xRecRef.Field(FieldRefVar.Number());
-        for KeyCount := 1 to KeyRefVar.FieldCount() do begin
-            FieldRefVar2 := KeyRefVar.FieldIndex(KeyCount);
-            if FieldRefVar2.Number() <> FieldRefVar.Number() then
-                if FieldRefVar2.Type() = FieldRefVar2.Type::Option then
-                    KeyValueIndexRelDict.Add(KeyCount, Format(FieldRefVar2.OptionCaption().Split(',').IndexOf(FieldRefVar2.Value()) - 1))
-                else
-                    KeyValueIndexRelDict.Add(KeyCount, Format(FieldRefVar2.Value()))
-            else
-                KeyValueIndexRelDict.Add(KeyCount, Format(NewValueAsVariant));
-            DictOfFieldKeyType.Add(KeyCount, Format(FieldRefVar2.Type));
-        end;
-
-        if BindSubscription(SingleInstanceStorage) then;
-
-        RecordRefTemp := inRecRef.Duplicate();
-        RecordRefTemp.Field(FieldRefVar.Number()).Value(TextValueAsVariant(FieldRefVar.Type(), Format(NewValueAsVariant)));
-
-        case KeyValueIndexRelDict.Count() of
-            1:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value());
-            2:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value());
-            3:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value()
-                    );
-            4:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value()
-                    );
-            5:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(5)).Value()
-                    );
-            6:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(5)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(6)).Value()
-                    );
-            7:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(5)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(6)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(7)).Value()
-                    );
-            8:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(5)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(6)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(7)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(8)).Value()
-                    );
-            9:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(5)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(6)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(7)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(8)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(9)).Value()
-                    );
-            10:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(5)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(6)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(7)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(8)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(9)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(10)).Value()
-                    );
-            11:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(5)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(6)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(7)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(8)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(9)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(10)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(11)).Value()
-                    );
-            12:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(5)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(6)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(7)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(8)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(9)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(10)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(11)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(12)).Value()
-                    );
-            13:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(5)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(6)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(7)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(8)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(9)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(10)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(11)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(12)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(13)).Value()
-                    );
-            14:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(5)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(6)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(7)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(8)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(9)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(10)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(11)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(12)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(13)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(14)).Value()
-                    );
-            15:
-                inRecRef.Rename(RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(1)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(2)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(3)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(4)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(5)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(6)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(7)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(8)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(9)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(10)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(11)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(12)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(13)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(14)).Value(),
-                    RecordRefTemp.FieldIndex(KeyValueIndexRelDict.Keys.Get(15)).Value()
-                    );
-            else
-                Error(RenamePKNotSuppErr);
-        end;
-
-        if UnbindSubscription(SingleInstanceStorage) then;
-        SourceRecordId := inRecRef.RecordId();
+        DataOperations.RenamePKField(inRecRef, FieldRefVar, SourceRecordId, NewValueAsVariant);
     end;
 
     procedure ImportTable(WithValidation: Boolean)
@@ -358,7 +159,7 @@ codeunit 81001 "DET Data Editor Mgt."
         end;
     end;
 
-    local procedure ImportExcel(var FileInStream: InStream; ImportOnFind: Enum "DET Import On Find"; WithValidation: Boolean)
+    internal procedure ImportExcel(var FileInStream: InStream; ImportOnFind: Enum "DET Import On Find"; WithValidation: Boolean)
     var
         TempExcelBuffer: Record "Excel Buffer" temporary;
         TempNameValueBuffer: Record "Name/Value Buffer" temporary;
@@ -456,6 +257,7 @@ codeunit 81001 "DET Data Editor Mgt."
                 TempExcelBuffer.SetRange("Row No.");
             until TempExcelBuffer.Next() = 0;
 
+            FlushBufferedInserts(xRecRef);
             RecRef.Close();
             xRecRef.Close();
         end;
@@ -480,7 +282,7 @@ FieldName: Text): Integer
         exit(FieldRec."No.");
     end;
 
-    local procedure ImportJSON(var FileInStream: InStream; ImportOnFind: Enum "DET Import On Find"; WithValidation: Boolean)
+    internal procedure ImportJSON(var FileInStream: InStream; ImportOnFind: Enum "DET Import On Find"; WithValidation: Boolean)
     var
         DataEditorSetup: Record "DET Data Editor Setup";
         RecRef: RecordRef;
@@ -546,6 +348,7 @@ FieldName: Text): Integer
 
                 SaveRecord(RecRef, ImportOnFind, WithValidation, IsRecordExist, Inserted, Skipped, Modified, IsLogEnabled);
             end;
+            FlushBufferedInserts(xRecRef);
             RecRef.Close();
             xRecRef.Close();
         end;
@@ -572,9 +375,9 @@ FieldName: Text): Integer
             xFieldRef := xRecRef.Field(FieldRef.Number());
 
         if WithValidation then
-            FieldRef.Validate(TextValueAsVariant(FieldRef.Type, ValueAsTxt))
+            DataOperations.ValidateFieldRefValue(FieldRef, TextValueAsVariant(FieldRef.Type, ValueAsTxt))
         else
-            FieldRef.Value(TextValueAsVariant(FieldRef.Type, ValueAsTxt));
+            DataOperations.SetFieldRefValue(FieldRef, TextValueAsVariant(FieldRef.Type, ValueAsTxt));
 
         if not IsLogEnabled then
             exit;
@@ -592,7 +395,7 @@ FieldName: Text): Integer
         case ImportOnFind of
             ImportOnFind::Error:
                 begin
-                    RecRef.Insert(WithValidation);
+                    DataOperations.InsertRecord(RecRef, WithValidation);
                     if IsLogEnabled then
                         LogInsert(RecRef.Number(), RecRef.RecordId(), WithValidation);
                     Inserted += 1;
@@ -601,22 +404,29 @@ FieldName: Text): Integer
                 if IsRecordExist then
                     Skipped += 1
                 else begin
-                    RecRef.Insert(WithValidation);
+                    DataOperations.InsertRecord(RecRef, WithValidation);
                     if IsLogEnabled then
                         LogInsert(RecRef.Number(), RecRef.RecordId(), WithValidation);
                     Inserted += 1;
                 end;
             ImportOnFind::Modify:
                 if IsRecordExist then begin
-                    RecRef.Modify(WithValidation);
+                    DataOperations.ModifyRecord(RecRef, WithValidation);
                     Modified += 1
                 end else begin
-                    RecRef.Insert(WithValidation);
+                    DataOperations.InsertRecord(RecRef, WithValidation);
                     if IsLogEnabled then
                         LogInsert(RecRef.Number(), RecRef.RecordId(), WithValidation);
                     Inserted += 1;
                 end;
         end;
+    end;
+
+    local procedure FlushBufferedInserts(var xRecRef: RecordRef)
+    begin
+        // Inserts whose return value is not used can be buffered by the server. Reading the table flushes them,
+        // so a failed insert (e.g. a duplicate key) raises its error before the import result message is shown.
+        if DataOperations.FindFirstRecord(xRecRef) then;
     end;
 
     local procedure InitUnchangedFields(var RecRef: RecordRef; xRecRef: RecordRef; ToChangeFieldNoList: List of [Integer])
@@ -629,7 +439,7 @@ FieldName: Text): Integer
             FieldRefVar := RecRef.FieldIndex(i);
             if not ToChangeFieldNoList.Contains(FieldRefVar.Number()) then begin
                 xFieldRefVar := xRecRef.Field(FieldRefVar.Number());
-                FieldRefVar.Value(xFieldRefVar.Value());
+                DataOperations.SetFieldRefToFieldRef(xFieldRefVar, FieldRefVar);
             end;
         end;
     end;
@@ -673,7 +483,7 @@ FieldName: Text): Integer
             CreateExcelHeader(RecRef, TempExcelBuffer, FieldIdsToExport, ExportBLOB, ExportMedia);
 
             repeat
-                RecRef.Get(DataEditorBuffer."Source Record ID");
+                DataOperations.RequireRecord(RecRef, DataEditorBuffer."Source Record ID");
                 CreateExcelRow(RecRef, TempExcelBuffer, FieldIdsToExport, ExportBLOB, ExportMedia);
             until DataEditorBuffer.Next() = 0;
         end;
@@ -726,7 +536,7 @@ FieldName: Text): Integer
         end;
     end;
 
-    local procedure CreateExcelRow(var RecRef: RecordRef; var TempExcelBuffer: Record "Excel Buffer" temporary; FieldIdsToExport: List of [Integer]; ExportBLOB: Boolean; ExportMedia: Boolean)
+    internal procedure CreateExcelRow(var RecRef: RecordRef; var TempExcelBuffer: Record "Excel Buffer" temporary; FieldIdsToExport: List of [Integer]; ExportBLOB: Boolean; ExportMedia: Boolean)
     var
         TempBinaryDataBuffer: Record "DET Binary Data Buffer" temporary;
         TempBlob: Codeunit "Temp Blob";
@@ -734,6 +544,7 @@ FieldName: Text): Integer
         FieldRefVar: FieldRef;
         TxtBuilder: TextBuilder;
         DataAsInStream: InStream;
+        IntegerText: Text;
         i: Integer;
     begin
         TempExcelBuffer.NewRow();
@@ -750,7 +561,16 @@ FieldName: Text): Integer
                         FieldRefVar.Type::Option:
                             TempExcelBuffer.AddColumn(FieldRefVar.OptionCaption().Split(',').IndexOf(FieldRefVar.Value()) - 1,
                                 false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Number);
-                        FieldRefVar.Type::Integer, FieldRefVar.Type::BigInteger, FieldRefVar.Type::Decimal, FieldRefVar.Type::Boolean:
+                        FieldRefVar.Type::BigInteger:
+                            begin
+                                // Preserve numeric cells for up to 15 digits, excluding the sign.
+                                IntegerText := Format(FieldRefVar.Value(), 0, 9);
+                                if StrLen(DelChr(IntegerText, '=', '-')) > 15 then
+                                    TempExcelBuffer.AddColumn(IntegerText, false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Text)
+                                else
+                                    TempExcelBuffer.AddColumn(FieldRefVar.Value(), false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Number);
+                            end;
+                        FieldRefVar.Type::Integer, FieldRefVar.Type::Decimal, FieldRefVar.Type::Boolean:
                             TempExcelBuffer.AddColumn(FieldRefVar.Value(), false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Number);
                         FieldRefVar.Type::Time:
                             TempExcelBuffer.AddColumn(FieldRefVar.Value(), false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Time);
@@ -787,7 +607,7 @@ FieldName: Text): Integer
         if DataEditorBuffer.FindSet() then begin
             RecRef.Open(DataEditorBuffer."Source Record ID".TableNo());
             repeat
-                RecRef.Get(DataEditorBuffer."Source Record ID");
+                DataOperations.RequireRecord(RecRef, DataEditorBuffer."Source Record ID");
                 JArray.Add(CreateJSONObjectFromRecord(RecRef, FieldIdsToExport, ExportBLOB, ExportMedia));
             until DataEditorBuffer.Next() = 0;
         end;
@@ -886,10 +706,10 @@ FieldName: Text): Integer
     begin
         if HasValues then begin
             if (OldValue.Class() = FieldClass::FlowField) or (OldValue.Type() = FieldType::Blob) then
-                OldValue.CalcField();
+                DataOperations.CalcFieldRef(OldValue);
 
             if (NewValue.Class() = FieldClass::FlowField) or (NewValue.Type() = FieldType::Blob) then
-                NewValue.CalcField();
+                DataOperations.CalcFieldRef(NewValue);
         end;
 
         if not NumberSequence.Exists(LogNumberSequenceLbl) then
@@ -1180,8 +1000,53 @@ FieldName: Text): Integer
         TempDataEditorBufferResult.SetView(PrevFilters);
     end;
 
+    procedure IsSystemField(SourceFieldRef: FieldRef): Boolean
     var
-        RenamePKNotSuppErr: Label 'Changing the primary key for >15 values is not supported.';
+        RecRef: RecordRef;
+    begin
+        exit(SourceFieldRef.Number() in [RecRef.SystemIdNo(), RecRef.SystemCreatedAtNo(),
+            RecRef.SystemCreatedByNo(), RecRef.SystemModifiedAtNo(), RecRef.SystemModifiedByNo()]);
+    end;
+
+    procedure IsHistoricalTable(TableNo: Integer): Boolean
+    begin
+        if TableNo in [Database::"Vendor Ledger Entry", Database::"FA Ledger Entry", Database::"Job Ledger Entry", Database::"Item Ledger Entry",
+            Database::"Res. Ledger Entry", Database::"Check Ledger Entry", Database::"Cust. Ledger Entry", Database::"Service Ledger Entry",
+            Database::"Capacity Ledger Entry", Database::"Employee Ledger Entry", Database::"Warranty Ledger Entry", Database::"Maintenance Ledger Entry",
+            Database::"Bank Account Ledger Entry", Database::"Ins. Coverage Ledger Entry", Database::"Payable Vendor Ledger Entry", Database::"Phys. Inventory Ledger Entry",
+            Database::"Payable Employee Ledger Entry", Database::"Detailed Employee Ledger Entry", Database::"Detailed Cust. Ledg. Entry", Database::"Detailed Vendor Ledg. Entry",
+            Database::"G/L Entry", Database::"Approval Entry", Database::"Warehouse Entry", Database::"Value Entry", Database::"VAT Entry", Database::"Dimension Set Entry",
+            Database::"G/L Entry - VAT Entry Link", Database::"Item Application Entry", Database::"Item Application Entry History",
+            Database::"Change Log Entry", Database::"Posted Approval Entry", Database::"Post Value Entry to G/L",
+            Database::"Reminder/Fin. Charge Entry", Database::"Inventory Adjmt. Entry (Order)"]
+        then
+            exit(true);
+    end;
+
+    procedure ShowProductionHistoricalTableWarning(TableNo: Integer)
+    var
+        EnvironmentInformation: Codeunit "Environment Information";
+        IsProduction: Boolean;
+    begin
+        IsProduction := EnvironmentInformation.IsProduction();
+        OnAfterIsProduction(IsProduction);
+        if not IsProduction then
+            exit;
+
+        if not IsHistoricalTable(TableNo) then
+            exit;
+
+        if GuiAllowed() then
+            Message(HistoricalTableWarningMsg);
+    end;
+
+    [BusinessEvent(false)]
+    local procedure OnAfterIsProduction(var IsProduction: Boolean)
+    begin
+    end;
+
+    var
+        DataOperations: Codeunit "DET Data Operations";
         ImportFinishedLbl: Label 'Import is finished.';
         InsertedLbl: Label 'Inserted: %1', Comment = '%1 = Inserted record count';
         ModifiedLbl: Label 'Modified: %1', Comment = '%1 = Modified record count';
@@ -1191,4 +1056,5 @@ FieldName: Text): Integer
         JSONFilterLbl: Label 'JSON files (*.json, *.txt)|*.json;*.txt', Locked = true;
         ExcelFilterLbl: Label 'Excel files (*.xlsx)|*.xlsx', Locked = true;
         TableNotEditableErr: Label 'This table is protected from editing.';
+        HistoricalTableWarningMsg: Label 'Warning: you are opening a table with posted historical entries in a production environment.\\Changing, inserting, or deleting these records bypasses the standard posting logic and can break data consistency between ledgers, which is very difficult to reverse.\\Proceed only if you fully understand the consequences.';
 }

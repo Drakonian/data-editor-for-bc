@@ -9,7 +9,7 @@
   "EULA": "https://vld-bc.com/",
   "help": "https://vld-bc.com/",
   "url": "https://vld-bc.com/",
-  "logo": "./logo.png",
+  "logo": "./Logo.png",
   "dependencies": [],
   "screenshots": [],
   "platform": "18.0.0.0",
@@ -23,6 +23,13 @@
   "contextSensitiveHelpUrl": "https://vld-bc.com/",
   "runtime": "7.0",
   "features": ["TranslationFile"],
+  "internalsVisibleTo": [
+    {
+      "id": "54854e1c-17cb-41e5-b89d-a937d576345d",
+      "name": "Data Editor Tool - Tests",
+      "publisher": "Volodymyr Dvernytskyi"
+    }
+  ],
   "showMyCode": true,
   "target": "OnPrem"
 }

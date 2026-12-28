@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2021-2025 Volodymyr Dvernytskyi
+// SPDX-License-Identifier: MIT
+//
+// Original author — Volodymyr Dvernytskyi (Data Editor Tool)
 page 81002 "DET Edit Value"
 {
 
@@ -65,6 +69,16 @@ page 81002 "DET Edit Value"
                         CustomTableRelation(text);
                         if Evaluate(IntegerValue, text) then;
                     end;
+                }
+            }
+            group("DET BigInteger")
+            {
+                Visible = IsBigIntegerValue;
+                ShowCaption = false;
+                field(BigIntegerValue; BigIntegerValue)
+                {
+                    ApplicationArea = All;
+                    ShowCaption = false;
                 }
             }
             group("DET Date")
@@ -144,7 +158,7 @@ page 81002 "DET Edit Value"
         VariantRecord := RecRef;
         if not (Page.RunModal(0, VariantRecord) in [Action::LookupOK, Action::OK]) then
             exit;
-        RecRef.GetTable(VariantRecord);
+        DataOperations.GetTable(RecRef, VariantRecord);
         if FieldInfo.RelationFieldNo = 0 then begin
             SourceFieldInfo.SetRange(TableNo, FieldInfo.RelationTableNo);
             SourceFieldInfo.SetRange(IsPartOfPrimaryKey, true);
@@ -155,7 +169,7 @@ page 81002 "DET Edit Value"
 
         FieldRefVar := RecRef.Field(RelationFieldId);
         if FieldRefVar.Class() = FieldClass::FlowField then
-            FieldRefVar.CalcField();
+            DataOperations.CalcFieldRef(FieldRefVar);
         NewValue := Format(FieldRefVar.Value);
     end;
 
@@ -176,6 +190,11 @@ page 81002 "DET Edit Value"
                 begin
                     Evaluate(BooleanValue, InitValue);
                     IsBooleanValue := true;
+                end;
+            FieldInfo.Type::BigInteger:
+                begin
+                    Evaluate(BigIntegerValue, InitValue);
+                    IsBigIntegerValue := true;
                 end;
             FieldInfo.Type::Integer:
                 begin
@@ -224,6 +243,8 @@ page 81002 "DET Edit Value"
                 result := CodeValue;
             IsTextValue:
                 result := TextValue;
+            IsBigIntegerValue:
+                result := BigIntegerValue;
             IsIntegerValue:
                 result := IntegerValue;
             IsDecimalValue:
@@ -248,10 +269,13 @@ page 81002 "DET Edit Value"
 
     var
         FieldInfo: Record Field;
+        DataOperations: Codeunit "DET Data Operations";
         DateFormulaValue: DateFormula;
         BooleanValue: Boolean;
         CodeValue: code[2048];
         TextValue: Text[2048];
+        IsBigIntegerValue: Boolean;
+        BigIntegerValue: BigInteger;
         IntegerValue: Integer;
         DecimalValue: Decimal;
         DateValue: Date;

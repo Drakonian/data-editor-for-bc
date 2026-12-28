@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2021-2025 Volodymyr Dvernytskyi
+// SPDX-License-Identifier: MIT
+//
+// Original author — Volodymyr Dvernytskyi (Data Editor Tool)
 page 81000 "DET Data Editor Buffer"
 {
 
@@ -7,24 +11,6 @@ page 81000 "DET Data Editor Buffer"
     UsageCategory = None;
     SourceTableTemporary = true;
     InsertAllowed = false;
-    Permissions = tabledata "Vendor Ledger Entry" = RMID, tabledata "FA Ledger Entry" = RMID, tabledata "Job Ledger Entry" = RMID, tabledata "Item Ledger Entry" = RMID,
-     tabledata "Res. Ledger Entry" = RMID, tabledata "Check Ledger Entry" = RMID, tabledata "Cust. Ledger Entry" = RMID, tabledata "Service Ledger Entry" = RMID,
-     tabledata "Capacity Ledger Entry" = RMID, tabledata "Employee Ledger Entry" = RMID, tabledata "Warranty Ledger Entry" = RMID, tabledata "Maintenance Ledger Entry" = RMID,
-     tabledata "Bank Account Ledger Entry" = RMID, tabledata "Ins. Coverage Ledger Entry" = RMID, tabledata "Payable Vendor Ledger Entry" = RMID, tabledata "Phys. Inventory Ledger Entry" = RMID,
-     tabledata "Payable Employee Ledger Entry" = RMID, tabledata "Detailed Employee Ledger Entry" = RMID, tabledata "Detailed Cust. Ledg. Entry" = RMID, tabledata "Detailed Vendor Ledg. Entry" = RMID,
-     tabledata "Sales Invoice Header" = RMID, tabledata "Sales Invoice Line" = RMID, tabledata "Sales Shipment Header" = RMID, tabledata "Sales Shipment Line" = RMID,
-     tabledata "Sales Cr.Memo Header" = RMID, tabledata "Sales Cr.Memo Line" = RMID, tabledata "Purch. Cr. Memo Hdr." = RMID, tabledata "Purch. Cr. Memo Line" = RMID,
-     tabledata "Purch. Inv. Header" = RMID, tabledata "Purch. Inv. Line" = RMID, tabledata "Purch. Rcpt. Header" = RMID, tabledata "Purch. Rcpt. Line" = RMID,
-     tabledata "Purchase Header Archive" = RMID, tabledata "Sales Line Archive" = RMID, tabledata "Sales Header Archive" = RMID, tabledata "Purchase Line Archive" = RMID,
-     tabledata "Sales Comment Line Archive" = RMID, tabledata "Purch. Comment Line Archive" = RMID, tabledata "Workflow Step Argument Archive" = RMID, tabledata "Workflow Record Change Archive" = RMID,
-     tabledata "Workflow Step Instance Archive" = RMID, tabledata "G/L Entry" = RMID, tabledata "Approval Entry" = RMID, tabledata "Warehouse Entry" = RMID,
-     tabledata "Value Entry" = RMID, tabledata "Item Register" = RMID, tabledata "G/L Register" = RIMD, tabledata "Vat Entry" = RMID, tabledata "Dimension Set Entry" = RIMD,
-     tabledata "Service Invoice Header" = RMID, TableData "Service Cr.Memo Header" = RMID, TableData "Issued Reminder Header" = RMID, TableData "Issued Fin. Charge Memo Header" = RMID,
-     tabledata "G/L Entry - VAT Entry Link" = RMID, tabledata "Item Application Entry" = RMID, tabledata "Item Application Entry History" = RMID,
-     tabledata "Return Shipment Header" = RMID, tabledata "Return Shipment Line" = RMID, tabledata "Return Receipt Header" = RMID, tabledata "Return Receipt Line" = RMID,
-     tabledata "Invt. Receipt Header" = RMID, tabledata "Invt. Receipt Line" = RMID, tabledata "Invt. Shipment Header" = RMID, tabledata "Invt. Shipment Line" = RMID,
-     tabledata "Pstd. Phys. Invt. Record Hdr" = RMID, tabledata "Pstd. Phys. Invt. Record Line" = RMID, tabledata "Pstd. Phys. Invt. Order Hdr" = RMID, tabledata "Pstd. Phys. Invt. Order Line" = RMID,
-     tabledata "Bank Account Statement Line" = RMID, tabledata "Change Log Entry" = RIMD, tabledata "Posted Approval Entry" = RIMD, tabledata "FA Register" = RIMD, tabledata "Post Value Entry to G/L" = RIMD;
 
     layout
     {
@@ -4980,6 +4966,7 @@ page 81000 "DET Data Editor Buffer"
                 trigger OnAction()
                 begin
                     RefreshData();
+                    RemoveDeletedRows();
                 end;
             }
             action(ExportTableData)
@@ -5018,6 +5005,13 @@ page 81000 "DET Data Editor Buffer"
     trigger OnInit()
     begin
         OnPageInitialization(IsTestMode);
+    end;
+
+    trigger OnOpenPage()
+    var
+        DataEditorMgt: Codeunit "DET Data Editor Mgt.";
+    begin
+        DataEditorMgt.ShowProductionHistoricalTableWarning(TableNumber);
     end;
 
     trigger OnDeleteRecord(): Boolean
@@ -5096,15 +5090,15 @@ page 81000 "DET Data Editor Buffer"
             exit;
         if Rec.FindSet() then
             repeat
-                RecRef.Get(Rec."Source Record ID");
+                DataOperations.RequireRecord(RecRef, Rec."Source Record ID");
                 xRecRef := RecRef.Duplicate();
                 FieldRefVar := RecRef.Field(TempDETField."Field Id");
                 xFieldRefVar := xRecRef.Field(TempDETField."Field Id");
                 if WithoutValidate then
-                    FieldRefVar.Value(NewFieldRef.Value())
+                    DataOperations.SetFieldRefToFieldRef(NewFieldRef, FieldRefVar)
                 else
-                    FieldRefVar.Validate(NewFieldRef.Value());
-                RecRef.Modify(not WithoutValidate);
+                    DataOperations.ValidateFieldRefToFieldRef(NewFieldRef, FieldRefVar);
+                DataOperations.ModifyRecord(RecRef, not WithoutValidate);
                 if IsLogEnabled then
                     DataEditorMgt.LogModify(RecRef.Number(), FieldRefVar.Number(), RecRef.RecordId(), xFieldRefVar,
                         FieldRefVar, not WithoutValidate);
@@ -5162,18 +5156,18 @@ page 81000 "DET Data Editor Buffer"
 
         if Rec.FindSet() then
             repeat
-                RecRef.Get(Rec."Source Record ID");
+                DataOperations.RequireRecord(RecRef, Rec."Source Record ID");
                 xRecRef := RecRef.Duplicate();
                 CopyFromFieldRef := RecRef.Field(CopyFromFieldNo);
                 if CopyFromFieldRef.Class() = FieldClass::FlowField then
-                    CopyFromFieldRef.CalcField();
+                    DataOperations.CalcFieldRef(CopyFromFieldRef);
                 CopyToFieldRef := RecRef.Field(CopyToFieldNo);
                 xCopyToFieldRef := xRecRef.Field(CopyToFieldNo);
                 if WithoutValidate then
-                    CopyToFieldRef.Value(CopyFromFieldRef.Value())
+                    DataOperations.SetFieldRefToFieldRef(CopyFromFieldRef, CopyToFieldRef)
                 else
-                    CopyToFieldRef.Validate(CopyFromFieldRef.Value());
-                RecRef.Modify(not WithoutValidate);
+                    DataOperations.ValidateFieldRefToFieldRef(CopyFromFieldRef, CopyToFieldRef);
+                DataOperations.ModifyRecord(RecRef, not WithoutValidate);
                 if IsLogEnabled then
                     DataEditorMgt.LogModify(RecRef.Number(), CopyToFieldRef.Number(), RecRef.RecordId(), xCopyToFieldRef,
                         CopyToFieldRef, not WithoutValidate);
@@ -5183,6 +5177,7 @@ page 81000 "DET Data Editor Buffer"
 
     local procedure SetCustomSort()
     var
+        DataEditorSetup: Record "DET Data Editor Setup";
         KeyRec: Record "Key";
         PageKey: Page "DET Key";
     begin
@@ -5195,7 +5190,10 @@ page 81000 "DET Data Editor Buffer"
         PageKey.GetRecord(KeyRec);
         RecRef.CurrentKeyIndex(KeyRec."No.");
         CustomTableView := RecRef.GetView();
-        RefreshData(); // hard reset to rebiled view...
+        // A new key changes entry numbers even when no source record changed.
+        InitLoadDateTime := CurrentDateTime();
+        if DataEditorSetup.Get() then;
+        LoadData(DataEditorSetup."Number of Threads");
     end;
 
     local procedure InsertNewRecord()
@@ -5204,6 +5202,9 @@ page 81000 "DET Data Editor Buffer"
         InsertNewRecordPage: Page "DET Insert New Record";
         NewRecordId: RecordId;
     begin
+        if RecRef.IsTemporary() then
+            Error(IsTempRecordErr);
+
         InsertNewRecordPage.SetInitData(RecRef.Number(), WithoutValidate);
         if not (InsertNewRecordPage.RunModal() in [Action::LookupOK, Action::OK]) then
             exit;
@@ -5225,8 +5226,10 @@ page 81000 "DET Data Editor Buffer"
         DataEditorMgt: Codeunit "DET Data Editor Mgt.";
         SourceRecRef: RecordRef;
     begin
-        if SourceRecRef.Get(SourceRecordID) then
-            SourceRecRef.Delete(not WithoutValidate);
+        if not DataOperations.GetRecord(SourceRecRef, SourceRecordID) then
+            exit;
+        if not DataOperations.DeleteRecord(SourceRecRef, not WithoutValidate) then
+            Error(DeleteFailedErr, SourceRecordID);
 
         if IsLogEnabled then
             DataEditorMgt.LogDelete(RecRef.Number(), SourceRecordID, not WithoutValidate);
@@ -5259,16 +5262,28 @@ page 81000 "DET Data Editor Buffer"
         Counter: Integer;
         FieldID: Integer;
         FieldInfoDictionaty: Dictionary of [Integer, Text];
+        SystemFieldNoList: List of [Integer];
         StartBufferFieldNo: Integer;
+        PageCaptionLbl: Label '%1 (%2)', Comment = '%1 = Table Caption, %2 = Table Number', Locked = true;
     begin
         RecRef.Open(TableNo);
-        CurrPage.Caption(RecRef.Caption());
+        CurrPage.Caption(StrSubstNo(PageCaptionLbl, RecRef.Caption(), RecRef.Number));
         StartBufferFieldNo := Rec.FieldNo("Text Value 2");
         FieldRec.FilterGroup(10);
         FieldRec.SetFilter("No.", FieldFilter);
         FieldRec.FilterGroup(0);
-        for FieldID := 1 to RecRef.FieldCount() do begin
-            FieldRefVar := RecRef.FieldIndex(FieldID);
+
+        TableNumber := TableNo;
+
+        SystemFieldNoList.AddRange(RecRef.SystemIdNo(), RecRef.SystemCreatedAtNo(), RecRef.SystemCreatedByNo(),
+            RecRef.SystemModifiedAtNo(), RecRef.SystemModifiedByNo());
+
+        //Loop through table fields first and then through system fields
+        for FieldID := 1 to (RecRef.FieldCount() + SystemFieldNoList.Count()) do begin
+            if FieldID <= RecRef.FieldCount() then
+                FieldRefVar := RecRef.FieldIndex(FieldID)
+            else
+                FieldRefVar := RecRef.Field(SystemFieldNoList.Get(FieldID - RecRef.FieldCount()));
             FieldRec.SetRange("No.", FieldRefVar.Number());
             SkipField := (FieldRefVar.Class() = FieldClass::FlowFilter) or
                     ((FieldRefVar.Class() = FieldClass::FlowField) and ExcludeFlowFields) or
@@ -5283,6 +5298,7 @@ page 81000 "DET Data Editor Buffer"
                 Clear(FieldInfoDictionaty);
             end;
         end;
+
         InitFieldsCaptions(CaptionDictionary);
     end;
 
@@ -5329,15 +5345,17 @@ page 81000 "DET Data Editor Buffer"
         if InitLoadDateTime = 0DT then
             InitLoadDateTime := CurrentDateTime();
 
-        TempRecRef.GetTable(Rec);
+        DataOperations.GetTable(TempRecRef, Rec);
 
         if CustomTableView <> '' then
             RecRef.SetView(CustomTableView);
 
-        TotalRecordCount := RecRef.Count();
+        TotalRecordCount := DataOperations.Count(RecRef);
 
-        if TotalRecordCount = 0 then
+        if TotalRecordCount = 0 then begin
+            ClearBufferRows();
             exit;
+        end;
 
         IsParallelRun := (NumberOfThreads > 1) and (TotalRecordCount > 500);
 
@@ -5417,6 +5435,52 @@ page 81000 "DET Data Editor Buffer"
             Rec.FindFirst();
     end;
 
+    local procedure ClearBufferRows()
+    var
+        TempRows: Record "DET Data Editor Buffer" temporary;
+    begin
+        TempRows.Copy(Rec, true);
+        TempRows.Reset();
+        TempRows.DeleteAll();
+    end;
+
+    // The modified-since query in RefreshData cannot return a deletion. Call this
+    // after RefreshData, so that new source rows are already in the buffer and
+    // extra buffer rows can only mean that rows left the source view.
+    local procedure RemoveDeletedRows()
+    var
+        TempRows: Record "DET Data Editor Buffer" temporary;
+        Source: RecordRef;
+        LiveIds: Dictionary of [RecordId, Boolean];
+    begin
+        Source.Open(RecRef.Number());
+        if CustomTableView <> '' then
+            Source.SetView(CustomTableView);
+
+        // Page filters must not affect the comparison.
+        TempRows.Copy(Rec, true);
+        TempRows.Reset();
+        if TempRows.Count() <= DataOperations.Count(Source) then
+            exit;
+
+        // One scan of identities, rather than a database lookup per buffer row.
+        Source.SetLoadFields(Source.SystemIdNo());
+        if DataOperations.FindSetRecord(Source) then
+            repeat
+                LiveIds.Add(Source.RecordId(), true);
+            until DataOperations.NextRecord(Source) = 0;
+        Source.Close();
+
+        if TempRows.FindSet() then
+            repeat
+                if not LiveIds.ContainsKey(TempRows."Source Record ID") then
+                    TempRows.Delete();
+            until TempRows.Next() = 0;
+
+        // The current row may have been removed.
+        if Rec.Find('=><') then;
+    end;
+
     local procedure RefreshData()
     var
         ConfigProgressBar: Codeunit "Config. Progress Bar";
@@ -5440,19 +5504,19 @@ page 81000 "DET Data Editor Buffer"
 
         SystemModifiedAtFieldRef := LocalRecRef.Field(LocalRecRef.SystemModifiedAtNo());
         SystemModifiedAtFieldRef.SetFilter('>=%1', InitLoadDateTime);
-        if LocalRecRef.FindSet() then begin
+        if DataOperations.FindSetRecord(LocalRecRef) then begin
             PrevView := Rec.GetView();
             Rec.Reset();
             if Rec.FindLast() then
                 LastEntryNo := Rec."Entry No.";
             if GuiAllowed() then
-                ConfigProgressBar.Init(LocalRecRef.Count(), 1, LocalRecRef.Caption());
+                ConfigProgressBar.Init(DataOperations.Count(LocalRecRef), 1, LocalRecRef.Caption());
             repeat
                 Counter := 0;
 
                 TempDataEditorBufferFieldRefVar := TempDataEditorBufferRecRef.Field(Rec.FieldNo("Source Record ID"));
                 TempDataEditorBufferFieldRefVar.SetRange(LocalRecRef.RecordId());
-                IsRecordCached := TempDataEditorBufferRecRef.FindFirst();
+                IsRecordCached := DataOperations.FindFirstRecord(TempDataEditorBufferRecRef);
 
                 if not IsRecordCached then begin
                     LastEntryNo += 1;
@@ -5469,20 +5533,20 @@ page 81000 "DET Data Editor Buffer"
 
                     //Performance bottleneck
                     if LocalFieldRefVar.Class() = FieldClass::FlowField then
-                        LocalFieldRefVar.CalcField();
+                        DataOperations.CalcFieldRef(LocalFieldRefVar);
 
                     TempDataEditorBufferFieldRefVar := TempDataEditorBufferRecRef.FieldIndex(Counter + 2);
                     TempDataEditorBufferFieldRefVar.Value(LocalFieldRefVar.Value());
                 end;
 
                 if IsRecordCached then
-                    TempDataEditorBufferRecRef.Modify()
+                    DataOperations.ModifyRecord(TempDataEditorBufferRecRef, false)
                 else
-                    TempDataEditorBufferRecRef.Insert();
+                    DataOperations.InsertRecord(TempDataEditorBufferRecRef, false);
 
                 if GuiAllowed() then
                     ConfigProgressBar.UpdateCount(ProcessingLbl, 1);
-            until LocalRecRef.Next() = 0;
+            until DataOperations.NextRecord(LocalRecRef) = 0;
             InitLoadDateTime := CurrentDateTime();
 
             if GuiAllowed() then
@@ -5502,7 +5566,7 @@ page 81000 "DET Data Editor Buffer"
         FieldInfo: Dictionary of [Integer, Text];
         OriginalFieldNo: Integer;
     begin
-        if not RecRef.Get(Rec."Source Record ID") then
+        if not DataOperations.GetRecord(RecRef, Rec."Source Record ID") then
             exit;
         xRecRef := RecRef.Duplicate();
         GenFieldInfoDict.Get(FieldCounter, FieldInfo);
@@ -5513,14 +5577,14 @@ page 81000 "DET Data Editor Buffer"
         if DataEditorMgt.IsFieldIsPartOfPK(RecRef, FieldRefVar) then begin
             DataEditorMgt.RenamePKField(RecRef, FieldRefVar, Rec."Source Record ID", NewValue);
             if IsLogEnabled then
-                DataEditorMgt.LogRename(RecRef.Number(), FieldRefVar.Number(), RecRef.RecordId(), xFieldRefVar, FieldRefVar, true);
+                DataEditorMgt.LogRename(RecRef.Number(), FieldRefVar.Number(), RecRef.RecordId(), xFieldRefVar, FieldRefVar, not WithoutValidate);
             exit;
         end;
         if WithoutValidate then
-            FieldRefVar.Value(DataEditorMgt.TextValueAsVariant(FieldRefVar.Type(), NewValue))
+            DataOperations.SetFieldRefValue(FieldRefVar, DataEditorMgt.TextValueAsVariant(FieldRefVar.Type(), NewValue))
         else
-            FieldRefVar.Validate(DataEditorMgt.TextValueAsVariant(FieldRefVar.Type(), NewValue));
-        RecRef.Modify(not WithoutValidate);
+            DataOperations.ValidateFieldRefValue(FieldRefVar, DataEditorMgt.TextValueAsVariant(FieldRefVar.Type(), NewValue));
+        DataOperations.ModifyRecord(RecRef, not WithoutValidate);
 
         if IsLogEnabled then
             DataEditorMgt.LogModify(RecRef.Number(), FieldRefVar.Number(), Rec."Source Record ID", xFieldRefVar, FieldRefVar, not WithoutValidate);
@@ -5536,7 +5600,7 @@ page 81000 "DET Data Editor Buffer"
         FieldInfo: Dictionary of [Integer, Text];
         OriginalFieldNo: Integer;
     begin
-        if not RecRef.Get(Rec."Source Record ID") then
+        if not DataOperations.GetRecord(RecRef, Rec."Source Record ID") then
             exit;
         xRecRef := RecRef.Duplicate();
         GenFieldInfoDict.Get(FieldCounter, FieldInfo);
@@ -5544,10 +5608,13 @@ page 81000 "DET Data Editor Buffer"
         FieldRefVar := RecRef.Field(OriginalFieldNo);
         xFieldRefVar := xRecRef.Field(OriginalFieldNo);
 
+        if DataEditorMgt.IsSystemField(FieldRefVar) then
+            exit;
+
         if not DataEditorMgt.GetNewColumnValue(RecRef, FieldRefVar, Rec."Source Record ID", TempNameValueBuffer, not WithoutValidate) then
             exit;
 
-        RecRef.Modify(not WithoutValidate);
+        DataOperations.ModifyRecord(RecRef, not WithoutValidate);
 
         if FieldRefVar.Type() = FieldRefVar.Type::Option then
             NewValue := TempNameValueBuffer.Value
@@ -6168,6 +6235,7 @@ page 81000 "DET Data Editor Buffer"
 
     local procedure GetEditable(FieldCounter: Integer): Boolean
     var
+        DataEditorMgt: Codeunit "DET Data Editor Mgt.";
         SourceFieldRef: FieldRef;
         FieldInfo: Dictionary of [Integer, Text];
         FieldTypeAsText: Text;
@@ -6177,6 +6245,9 @@ page 81000 "DET Data Editor Buffer"
         GenFieldInfoDict.Get(FieldCounter, FieldInfo);
         if RecRef.Number() <> 0 then
             SourceFieldRef := RecRef.Field(FieldInfo.Keys().Get(1));
+
+        if DataEditorMgt.IsSystemField(SourceFieldRef) then
+            exit(false);
 
         FieldTypeAsText := FieldInfo.Values().Get(1);
 
@@ -6204,6 +6275,7 @@ page 81000 "DET Data Editor Buffer"
     end;
 
     var
+        DataOperations: Codeunit "DET Data Operations";
         RecRef: RecordRef;
         WithoutValidate: Boolean;
         ExcludeFlowFields: Boolean;
@@ -6214,11 +6286,14 @@ page 81000 "DET Data Editor Buffer"
         CustomTableView: text;
         FieldFilter: text;
         InitLoadDateTime: DateTime;
+        TableNumber: Integer;
         GenFieldInfoDict: Dictionary of [Integer, Dictionary of [Integer, Text]];
         CaptionDictionary: Dictionary of [Integer, Text];
         LoadFieldNoList: List of [Integer];
+        IsTempRecordErr: Label 'You cannot create records in the temporary table.';
         ProcessingLbl: Label 'Processing';
         RecordIsInsertedLbl: Label 'Record %1 is inserted.', Comment = '%1 = RecordId of new record.';
+        DeleteFailedErr: Label 'Could not delete %1. Refresh the buffer and try again.', Comment = '%1 = Source record ID';
         DeleteAllLbl: Label 'Are sure you want to delete %1 entries?', Comment = '%1 = Count of entries.';
         ColumnUpdateConfirmLbl: Label 'Are you sure you want to update the %1 for %2 %3 entries?', Comment = '%1 = Field Caption., %2 = Record Count, %3 = Record name';
         ColumnCopyToConfirmLbl: Label 'Are you sure you want to copy column %1 to column %2 for %3 %4 entries?', Comment = '%1 = Field Caption Copy From, %2 = Field Caption Copy To, %3 = Record Count, %4 = Record Name';

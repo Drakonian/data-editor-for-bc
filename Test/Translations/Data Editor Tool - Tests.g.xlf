@@ -3,6 +3,21 @@
   <file datatype="xml" source-language="en-US" target-language="en-US" original="Data Editor Tool - Tests">
     <body>
       <group id="body">
+        <trans-unit id="Table 2854333746 - Field 3461834954 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Description</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table TDET Round Trip Row - Field Description - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2854333746 - Field 415504711 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table TDET Round Trip Row - Field Id - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2854333746 - Field 1221660829 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reference</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table TDET Round Trip Row - Field Reference - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Codeunit 672003831 - Method 2091360679 - NamedType 3207865190" size-unit="char" translate="yes" xml:space="preserve">
           <source>Are sure you want to delete %1 entries?</source>
           <note from="Developer" annotates="general" priority="2">%1 = Count of entries.</note>
@@ -32,6 +47,41 @@
           <source>Expected Value is %1, Current Value is %2. FieldIndex is %3. Record Id is %4.</source>
           <note from="Developer" annotates="general" priority="2">%1 = FieldValue, %2 = CurrentValue, %3 = FieldIndex, %4 = RecordId</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit TDET Data Editor Buffer Helper - Method AssertBufferFieldValue - NamedType WrongValueErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2654364668 - NamedType 3488266395" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Cust. Ledger Entry: %1</source>
+          <note from="Developer" annotates="general" priority="2">%1 = Entry No.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TDET Data Editor Permissions - NamedType CustLedgerEntryPKLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2654364668 - NamedType 3207865190" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Are sure you want to delete %1 entries?</source>
+          <note from="Developer" annotates="general" priority="2">%1 = Count of entries.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TDET Data Editor Permissions - NamedType DeleteAllLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2654364668 - NamedType 526728092" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %1 is inserted.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = Record Id</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TDET Data Editor Permissions - NamedType RecordIsInsertedMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2654364668 - NamedType 1156647512" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Vendor Ledger Entry: %1</source>
+          <note from="Developer" annotates="general" priority="2">%1 = Entry No.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TDET Data Editor Permissions - NamedType VendorLedgerEntryPKLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2060600315 - NamedType 143447115" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Warning: you are opening a table with posted historical entries in a production environment.\\Changing, inserting, or deleting these records bypasses the standard posting logic and can break data consistency between ledgers, which is very difficult to reverse.\\Proceed only if you fully understand the consequences.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TDET Historical Table Warning - NamedType HistoricalTableWarningMsg</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1731800726 - NamedType 3844598882" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You cannot create records in the temporary table.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TDET TDE Insert New Record - NamedType IsTempRecordErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1731800726 - NamedType 526728092" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Record %1 is inserted.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = Record Id</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit TDET TDE Insert New Record - NamedType RecordIsInsertedMsg</note>
         </trans-unit>
       </group>
     </body>

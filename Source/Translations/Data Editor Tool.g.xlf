@@ -1763,6 +1763,11 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Table DET Query Preset - Field Preset Json - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Codeunit 11151320 - NamedType 143447115" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Warning: you are opening a table with posted historical entries in a production environment.\\Changing, inserting, or deleting these records bypasses the standard posting logic and can break data consistency between ledgers, which is very difficult to reverse.\\Proceed only if you fully understand the consequences.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DET Data Editor Mgt. - NamedType HistoricalTableWarningMsg</note>
+        </trans-unit>
         <trans-unit id="Codeunit 11151320 - NamedType 3552429591" size-unit="char" translate="yes" xml:space="preserve">
           <source>Import is finished.</source>
           <note from="Developer" annotates="general" priority="2"></note>
@@ -1778,11 +1783,6 @@
           <note from="Developer" annotates="general" priority="2">%1 = Modified record count</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DET Data Editor Mgt. - NamedType ModifiedLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 11151320 - NamedType 3577291695" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Changing the primary key for &gt;15 values is not supported.</source>
-          <note from="Developer" annotates="general" priority="2"></note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DET Data Editor Mgt. - NamedType RenamePKNotSuppErr</note>
-        </trans-unit>
         <trans-unit id="Codeunit 11151320 - NamedType 3306272166" size-unit="char" translate="yes" xml:space="preserve">
           <source>Skipped: %1</source>
           <note from="Developer" annotates="general" priority="2">%1 = Skipped record count</note>
@@ -1792,6 +1792,11 @@
           <source>This table is protected from editing.</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit DET Data Editor Mgt. - NamedType TableNotEditableErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2796293837 - NamedType 3577291695" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Changing the primary key for &gt;15 values is not supported.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit DET Data Operations - NamedType RenamePKNotSuppErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 2797395997 - NamedType 955664947" size-unit="char" translate="yes" xml:space="preserve">
           <source>Processing %1 records out of %2</source>
@@ -1839,12 +1844,12 @@
           <note from="Xliff Generator" annotates="general" priority="3">Page DET Data Editor - Control CustomTableViewField - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 2312685416 - Control 3522160761 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Exclude FlowField's from loading. For best performance, always exclude FlowField's.</source>
+          <source>Exclude FlowFields from loading. For best performance, always exclude FlowFields.</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page DET Data Editor - Control ExcludeFlowFieldsField - Property ToolTip</note>
         </trans-unit>
         <trans-unit id="Page 2312685416 - Control 3522160761 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Exclude FlowField's</source>
+          <source>Exclude FlowFields</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page DET Data Editor - Control ExcludeFlowFieldsField - Property Caption</note>
         </trans-unit>
@@ -1967,6 +1972,16 @@
           <source>Are sure you want to delete %1 entries?</source>
           <note from="Developer" annotates="general" priority="2">%1 = Count of entries.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Page DET Data Editor Buffer - NamedType DeleteAllLbl</note>
+        </trans-unit>
+        <trans-unit id="Page 1713748232 - NamedType 2830925273" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Could not delete %1. Refresh the buffer and try again.</source>
+          <note from="Developer" annotates="general" priority="2">%1 = Source record ID</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DET Data Editor Buffer - NamedType DeleteFailedErr</note>
+        </trans-unit>
+        <trans-unit id="Page 1713748232 - NamedType 3844598882" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You cannot create records in the temporary table.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DET Data Editor Buffer - NamedType IsTempRecordErr</note>
         </trans-unit>
         <trans-unit id="Page 1713748232 - NamedType 3603708091" size-unit="char" translate="yes" xml:space="preserve">
           <source>Processing</source>
@@ -3728,6 +3743,11 @@
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page DET Find and Replace - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Page 77930169 - NamedType 3534415021" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Enter the text to find in the Find What field.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DET Find and Replace - NamedType EmptyFindWhatMsg</note>
+        </trans-unit>
         <trans-unit id="Page 77930169 - NamedType 163739095" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1 field(s) %2.</source>
           <note from="Developer" annotates="general" priority="2">%1 = Number of entries, %2 Found or Found &amp; Replaced</note>
@@ -4152,6 +4172,26 @@
           <source>Clear Included</source>
           <note from="Developer" annotates="general" priority="2"></note>
           <note from="Xliff Generator" annotates="general" priority="3">Page DET Select Fields - Action Clear Included - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 971391312 - Action 3340327436 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Clear the Included mark for all fields except primary key fields.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DET Select Fields - Action Deselect All - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 971391312 - Action 3340327436 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Deselect All</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DET Select Fields - Action Deselect All - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Page 971391312 - Action 1924145123 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Mark all fields as included.</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DET Select Fields - Action Select All - Property ToolTip</note>
+        </trans-unit>
+        <trans-unit id="Page 971391312 - Action 1924145123 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Select All</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Page DET Select Fields - Action Select All - Property Caption</note>
         </trans-unit>
         <trans-unit id="Page 971391312 - Action 3170972806 - Property 1295455071" size-unit="char" translate="yes" xml:space="preserve">
           <source>Set Included</source>

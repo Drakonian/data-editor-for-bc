@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2021-2025 Volodymyr Dvernytskyi
+// SPDX-License-Identifier: MIT
+//
+// Original author — Volodymyr Dvernytskyi (Data Editor Tool)
 page 81007 "DET Find and Replace"
 {
     Caption = 'Find and Replace';
@@ -151,6 +155,10 @@ page 81007 "DET Find and Replace"
         FieldNo: Integer;
         IsLogEnabled: Boolean;
     begin
+        if FindWhat = '' then begin
+            Message(EmptyFindWhatMsg);
+            exit;
+        end;
         Rec.Reset();
         Rec.DeleteAll();
 
@@ -188,7 +196,7 @@ page 81007 "DET Find and Replace"
                 end;
         end;
 
-        if RecRef.FindSet() then
+        if DataOperations.FindSetRecord(RecRef) then
             repeat
                 Clear(ReplacedCounter);
                 foreach FieldNo in FoundFieldList do begin
@@ -218,12 +226,15 @@ page 81007 "DET Find and Replace"
                             if ReplaceEntireValue then
                                 FieldValueAsTxt := ReplaceWith
                             else
-                                ReplaceNoCase(FieldValueAsTxt, FindWhat, ReplaceWith);
+                                if MatchCase then
+                                    FieldValueAsTxt := FieldValueAsTxt.Replace(FindWhat, ReplaceWith)
+                                else
+                                    ReplaceNoCase(FieldValueAsTxt, FindWhat, ReplaceWith);
 
                             if GlobalWithoutValidate then
-                                FieldRefToModify.Value(FieldValueAsTxt)
+                                DataOperations.SetFieldRefValue(FieldRefToModify, FieldValueAsTxt)
                             else
-                                FieldRefToModify.Validate(FieldValueAsTxt);
+                                DataOperations.ValidateFieldRefValue(FieldRefToModify, FieldValueAsTxt);
 
                             Rec."Field Value" := CopyStr(FieldValueAsTxt, 1, MaxStrLen(Rec."Field Value"));
                             ReplacedCounter += 1;
@@ -236,9 +247,9 @@ page 81007 "DET Find and Replace"
                     FieldRefVar.SetRange();
                 end;
                 if ReplacedCounter <> 0 then
-                    RecRef.Modify(not GlobalWithoutValidate);
+                    DataOperations.ModifyRecord(RecRef, not GlobalWithoutValidate);
                 ReplacedTotal += ReplacedCounter;
-            until RecRef.Next() = 0;
+            until DataOperations.NextRecord(RecRef) = 0;
 
         ResultNotification.Id := GlobalGuid;
         if Replace then
@@ -252,24 +263,24 @@ page 81007 "DET Find and Replace"
     procedure ReplaceNoCase(var TextVariable: Text; OldValue: Text; NewValue: Text)
     var
         Position: Integer;
-        OldValueLen: Integer;
+        Remaining: Text;
+        Result: TextBuilder;
     begin
         if OldValue = '' then
             exit;
 
-        OldValueLen := StrLen(OldValue);
-
-        repeat
-            Position := StrPos(LowerCase(TextVariable), LowerCase(OldValue));
-
-            if Position > 0 then
-                TextVariable :=
-                    CopyStr(TextVariable, 1, Position - 1) +
-                    NewValue +
-                    CopyStr(TextVariable, Position + OldValueLen);
-        until Position = 0;
+        // Only search the unread input. A replacement can create another match.
+        Remaining := TextVariable;
+        Position := StrPos(LowerCase(Remaining), LowerCase(OldValue));
+        while Position > 0 do begin
+            Result.Append(CopyStr(Remaining, 1, Position - 1));
+            Result.Append(NewValue);
+            Remaining := CopyStr(Remaining, Position + StrLen(OldValue));
+            Position := StrPos(LowerCase(Remaining), LowerCase(OldValue));
+        end;
+        Result.Append(Remaining);
+        TextVariable := Result.ToText();
     end;
-
 
     local procedure SetCustomFilter()
     var
@@ -294,7 +305,7 @@ page 81007 "DET Find and Replace"
         FieldRefVar: FieldRef;
         xFieldRefVar: FieldRef;
     begin
-        if not RecRef.Get(Rec."Record Id") then
+        if not DataOperations.GetRecord(RecRef, Rec."Record Id") then
             exit;
         xRecRef := RecRef.Duplicate();
         FieldRefVar := RecRef.Field(FieldNo);
@@ -302,14 +313,14 @@ page 81007 "DET Find and Replace"
 
         if not IsDrillDown then begin
             if GlobalWithoutValidate then
-                FieldRefVar.Value(NewValue)
+                DataOperations.SetFieldRefValue(FieldRefVar, NewValue)
             else
-                FieldRefVar.Validate(NewValue);
+                DataOperations.ValidateFieldRefValue(FieldRefVar, NewValue);
         end else
             if not DataEditorMgt.GetNewColumnValue(RecRef, FieldRefVar, Rec."Record Id", TempNameValueBuffer, not GlobalWithoutValidate) then
                 exit;
 
-        RecRef.Modify(not GlobalWithoutValidate);
+        DataOperations.ModifyRecord(RecRef, not GlobalWithoutValidate);
 
         if FieldRefVar.Type() = FieldRefVar.Type::Option then
             NewValue := TempNameValueBuffer.Value
@@ -334,6 +345,8 @@ page 81007 "DET Find and Replace"
     end;
 
     var
+        DataOperations: Codeunit "DET Data Operations";
+        EmptyFindWhatMsg: Label 'Enter the text to find in the Find What field.';
         FieldsFoundLbl: Label '%1 field(s) %2.', Comment = '%1 = Number of entries, %2 Found or Found & Replaced';
         FindWhat: Text;
         ReplaceWith: Text;
