@@ -47,7 +47,7 @@ codeunit 81001 "DET Data Editor Mgt."
 
         if IsFieldIsPartOfPK(RecRef, FieldRefVar) then begin
             xRecRef := RecRef.Duplicate();
-            xFieldRefVar := RecRef.Field(FieldRefVar.Number());
+            xFieldRefVar := xRecRef.Field(FieldRefVar.Number());
             if FieldRefVar.Type() = FieldRefVar.Type::Option then begin
                 Evaluate(FieldNo, TempNameValueBuffer.Name);
                 ResultVariant := FieldNo;
@@ -65,7 +65,7 @@ codeunit 81001 "DET Data Editor Mgt."
                     DataOperations.SetFieldRefValue(FieldRefVar, ResultVariant);
             if DataEditorSetup.Get() then
                 if DataEditorSetup."Enable Data Editor Log" then
-                    LogRename(RecRef.Number(), FieldRefVar.Number(), RecRef.RecordId(), xFieldRefVar, FieldRefVar, true);
+                    LogRename(RecRef.Number(), FieldRefVar.Number(), RecRef.RecordId(), xFieldRefVar, FieldRefVar, WithValidate);
             exit(true);
         end;
         if WithValidate then
@@ -488,7 +488,7 @@ codeunit 81001 "DET Data Editor Mgt."
             CreateExcelHeader(RecRef, TempExcelBuffer, FieldIdsToExport, ExportBLOB, ExportMedia);
 
             repeat
-                DataOperations.GetRecord(RecRef, DataEditorBuffer."Source Record ID");
+                DataOperations.RequireRecord(RecRef, DataEditorBuffer."Source Record ID");
                 CreateExcelRow(RecRef, TempExcelBuffer, FieldIdsToExport, ExportBLOB, ExportMedia);
             until DataEditorBuffer.Next() = 0;
         end;
@@ -541,7 +541,7 @@ codeunit 81001 "DET Data Editor Mgt."
         end;
     end;
 
-    local procedure CreateExcelRow(var RecRef: RecordRef; var TempExcelBuffer: Record "Excel Buffer" temporary; FieldIdsToExport: List of [Integer]; ExportBLOB: Boolean; ExportMedia: Boolean)
+    internal procedure CreateExcelRow(var RecRef: RecordRef; var TempExcelBuffer: Record "Excel Buffer" temporary; FieldIdsToExport: List of [Integer]; ExportBLOB: Boolean; ExportMedia: Boolean)
     var
         TempBinaryDataBuffer: Record "DET Binary Data Buffer" temporary;
         TempBlob: Codeunit "Temp Blob";
@@ -550,6 +550,7 @@ codeunit 81001 "DET Data Editor Mgt."
         TxtBuilder: TextBuilder;
         DataAsInStream: InStream;
         DataAsOutStream: OutStream;
+        IntegerText: Text;
         i: Integer;
     begin
         TempExcelBuffer.NewRow();
@@ -566,7 +567,16 @@ codeunit 81001 "DET Data Editor Mgt."
                         FieldRefVar.Type::Option:
                             TempExcelBuffer.AddColumn(FieldRefVar.OptionCaption().Split(',').IndexOf(FieldRefVar.Value()) - 1,
                                 false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Number);
-                        FieldRefVar.Type::Integer, FieldRefVar.Type::BigInteger, FieldRefVar.Type::Decimal, FieldRefVar.Type::Boolean:
+                        FieldRefVar.Type::BigInteger:
+                            begin
+                                // Preserve numeric cells for up to 15 digits, excluding the sign.
+                                IntegerText := Format(FieldRefVar.Value(), 0, 9);
+                                if StrLen(DelChr(IntegerText, '=', '-')) > 15 then
+                                    TempExcelBuffer.AddColumn(IntegerText, false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Text)
+                                else
+                                    TempExcelBuffer.AddColumn(FieldRefVar.Value(), false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Number);
+                            end;
+                        FieldRefVar.Type::Integer, FieldRefVar.Type::Decimal, FieldRefVar.Type::Boolean:
                             TempExcelBuffer.AddColumn(FieldRefVar.Value(), false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Number);
                         FieldRefVar.Type::Time:
                             TempExcelBuffer.AddColumn(FieldRefVar.Value(), false, '', false, false, false, '', TempExcelBuffer."Cell Type"::Time);
@@ -607,7 +617,7 @@ codeunit 81001 "DET Data Editor Mgt."
             RecRef.Open(DataEditorBuffer."Source Record ID".TableNo());
             RecRef.ReadIsolation := RecRef.ReadIsolation::ReadCommitted;
             repeat
-                DataOperations.GetRecord(RecRef, DataEditorBuffer."Source Record ID");
+                DataOperations.RequireRecord(RecRef, DataEditorBuffer."Source Record ID");
                 JArray.Add(CreateJSONObjectFromRecord(RecRef, FieldIdsToExport, ExportBLOB, ExportMedia));
             until DataEditorBuffer.Next() = 0;
         end;

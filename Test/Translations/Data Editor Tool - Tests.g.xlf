@@ -3,6 +3,21 @@
   <file datatype="xml" source-language="en-US" target-language="en-US" original="Data Editor Tool - Tests">
     <body>
       <group id="body">
+        <trans-unit id="Table 2854333746 - Field 3461834954 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Description</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table TDET Round Trip Row - Field Description - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2854333746 - Field 415504711 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Id</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table TDET Round Trip Row - Field Id - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2854333746 - Field 1221660829 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reference</source>
+          <note from="Developer" annotates="general" priority="2"></note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table TDET Round Trip Row - Field Reference - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Codeunit 672003831 - Method 2091360679 - NamedType 3207865190" size-unit="char" translate="yes" xml:space="preserve">
           <source>Are sure you want to delete %1 entries?</source>
           <note from="Developer" annotates="general" priority="2">%1 = Count of entries.</note>
